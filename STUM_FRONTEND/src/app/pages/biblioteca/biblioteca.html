@@ -1,0 +1,89 @@
+
+
+
+<app-header></app-header>
+
+
+<br><br>
+<br><br>
+<div class="biblioteca-container">
+
+  <div class="biblioteca-header">
+    <h1>Minha Biblioteca</h1>
+    <p>Todos os jogos que você possui.</p>
+  </div>
+
+  <!-- Biblioteca vazia -->
+  <div
+    class="biblioteca-vazia"
+    *ngIf="jogos.length === 0"
+  >
+
+   
+    <h2>Sua biblioteca está vazia</h2>
+
+    <p>
+      Os jogos que você comprar aparecerão aqui.
+    </p>
+
+    <button routerLink="/produtos">
+      Explorar jogos
+    </button>
+
+  </div>
+
+  <!-- Jogos da biblioteca -->
+  <div
+    class="jogos-grid"
+    *ngIf="jogos.length > 0"
+  >
+
+    <div
+      class="jogo-card"
+      *ngFor="let jogo of jogos"
+    >
+
+      <!-- Capa do jogo -->
+      <div class="jogo-capa">
+
+        <img
+          [src]="jogo.imagem"
+          [alt]="jogo.nome"
+        >
+
+      </div>
+
+      <!-- Informações -->
+      <div class="jogo-info">
+
+        <h2>
+          {{ jogo.nome }}
+        </h2>
+
+        <div class="jogo-acoes">
+
+          <button
+            class="btn-jogar"
+            type="button"
+          >
+            Jogar
+          </button>
+
+        <button
+  class="btn-loja"
+  type="button"
+  [routerLink]="['/produtos', jogo.nome]"
+>
+  Ver produto na loja
+</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+<app-footer></app-footer>

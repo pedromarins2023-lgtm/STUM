@@ -1,0 +1,317 @@
+/* =========================================================
+   STUM ARCADE — MINIMALISTA / MODERNO
+   ========================================================= */
+
+:host {
+  display: block;
+
+  --black: #050505;
+  --black-soft: #0a0a0c;
+  --gray-dark: #151518;
+  --gray-border: rgba(255, 255, 255, 0.08);
+  --gray-text: #77777f;
+
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+}
+
+
+/* =========================================================
+   PAINEL
+   ========================================================= */
+
+.arcade-panel {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   ÁREA DO JOGO
+   ========================================================= */
+
+.arena-wrap {
+  position: relative;
+
+  width: 100%;
+  max-width: 480px;
+
+  overflow: hidden;
+
+  border-radius: 12px;
+
+  background: #050505;
+
+  border: 1px solid var(--gray-border);
+
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.35);
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+
+/* Pequeno destaque roxo */
+
+.arena-wrap::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 50%;
+
+  width: 70px;
+  height: 1px;
+
+  transform: translateX(-50%);
+
+  background: var(--purple);
+
+  opacity: 0.8;
+
+  pointer-events: none;
+
+  z-index: 2;
+}
+
+
+/* Canvas */
+
+.arena-canvas {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  max-width: 480px;
+
+  background: #050505;
+}
+
+
+/* =========================================================
+   ANIMAÇÃO DE DANO
+   ========================================================= */
+
+.arena-wrap.shake {
+  animation: arcadeShake 0.25s ease-in-out;
+}
+
+
+@keyframes arcadeShake {
+
+  0% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-3px);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+
+  75% {
+    transform: translateX(-2px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+
+}
+
+
+/* =========================================================
+   CONTROLES TOUCH
+   ========================================================= */
+
+.touch-controls {
+  display: grid;
+
+  grid-template-columns: repeat(3, 42px);
+
+  grid-template-rows: repeat(2, 42px);
+
+  grid-template-areas:
+    ". up ."
+    "left down right";
+
+  gap: 7px;
+
+  margin-top: 16px;
+}
+
+
+/* =========================================================
+   BOTÕES
+   ========================================================= */
+
+.touch-btn {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  padding: 0;
+
+  border: 1px solid var(--gray-border);
+
+  border-radius: 9px;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  color: #8b8b93;
+
+  font-size: 13px;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  cursor: pointer;
+
+  user-select: none;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s ease;
+}
+
+
+/* Posicionamento */
+
+.touch-btn.up {
+  grid-area: up;
+}
+
+.touch-btn.left {
+  grid-area: left;
+}
+
+.touch-btn.down {
+  grid-area: down;
+}
+
+.touch-btn.right {
+  grid-area: right;
+}
+
+
+/* Hover */
+
+.touch-btn:hover {
+  background: rgba(139, 92, 246, 0.08);
+
+  border-color: rgba(139, 92, 246, 0.35);
+
+  color: var(--purple-light);
+}
+
+
+/* Clique */
+
+.touch-btn:active {
+  transform: scale(0.92);
+
+  background: rgba(139, 92, 246, 0.16);
+
+  border-color: var(--purple);
+
+  color: #ffffff;
+}
+
+
+/* Foco por teclado */
+
+.touch-btn:focus-visible {
+  outline: none;
+
+  border-color: var(--purple);
+
+  box-shadow:
+    0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+
+/* =========================================================
+   DESKTOP
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+  .touch-controls {
+    opacity: 0.55;
+
+    transition: opacity 0.2s ease;
+  }
+
+  .arcade-panel:hover .touch-controls {
+    opacity: 1;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+  .arena-wrap {
+    border-radius: 10px;
+  }
+
+  .touch-controls {
+    margin-top: 14px;
+
+    grid-template-columns: repeat(3, 40px);
+
+    grid-template-rows: repeat(2, 40px);
+
+    gap: 6px;
+  }
+
+  .touch-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+}
+
+
+/* =========================================================
+   CELULAR
+   ========================================================= */
+
+@media (max-width: 400px) {
+
+  .touch-controls {
+    grid-template-columns: repeat(3, 38px);
+
+    grid-template-rows: repeat(2, 38px);
+
+    gap: 5px;
+  }
+
+  .touch-btn {
+    width: 38px;
+    height: 38px;
+
+    font-size: 12px;
+  }
+
+}

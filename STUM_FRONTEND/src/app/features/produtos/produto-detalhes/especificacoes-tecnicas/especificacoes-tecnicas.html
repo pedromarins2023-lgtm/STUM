@@ -1,0 +1,84 @@
+<section class="specs-card" aria-labelledby="specs-title">
+  <header class="specs-header">
+    <p class="specs-kicker">Especificacoes e Compatibilidade</p>
+    <h3 id="specs-title">Plataformas e Requisitos Tecnicos</h3>
+  </header>
+
+  <div class="platform-badges" aria-label="Plataformas suportadas">
+    @for (plataforma of plataformas; track plataforma) {
+      <span class="platform-badge">{{ plataforma }}</span>
+    }
+  </div>
+
+  <nav class="spec-tabs" role="tablist" aria-label="Alternar especificacoes">
+    <button
+      type="button"
+      role="tab"
+      class="spec-tab"
+      [class.is-active]="abaAtiva() === 'consoles'"
+      [attr.aria-selected]="abaAtiva() === 'consoles'"
+      aria-controls="painel-consoles"
+      id="aba-consoles"
+      (click)="selecionarAba('consoles')"
+    >
+      Consoles
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      class="spec-tab"
+      [class.is-active]="abaAtiva() === 'pc'"
+      [attr.aria-selected]="abaAtiva() === 'pc'"
+      aria-controls="painel-pc"
+      id="aba-pc"
+      (click)="selecionarAba('pc')"
+    >
+      PC Windows
+    </button>
+  </nav>
+
+  @if (abaAtiva() === 'consoles') {
+    <section
+      id="painel-consoles"
+      role="tabpanel"
+      aria-labelledby="aba-consoles"
+      class="tab-panel"
+    >
+      <div class="console-grid">
+        @for (modo of modosConsole; track modo.plataforma) {
+          <article class="console-card">
+            <h4>{{ modo.plataforma }}</h4>
+            <p>{{ modo.qualidade }}</p>
+            <p>{{ modo.desempenho }}</p>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  @if (abaAtiva() === 'pc') {
+    <section
+      id="painel-pc"
+      role="tabpanel"
+      aria-labelledby="aba-pc"
+      class="tab-panel"
+    >
+      <div class="pc-grid">
+        @for (perfil of perfisPc; track perfil.nivel) {
+          <article class="pc-card">
+            <h4>{{ perfil.nivel }}</h4>
+            <p class="pc-meta">{{ perfil.meta }}</p>
+
+            <ul>
+              <li><strong>CPU:</strong> {{ perfil.cpu }}</li>
+              <li><strong>GPU:</strong> {{ perfil.gpu }}</li>
+              <li><strong>RAM:</strong> {{ perfil.ram }}</li>
+              <li><strong>Armazenamento:</strong> {{ perfil.armazenamento }}</li>
+            </ul>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</section>

@@ -1,0 +1,237 @@
+<mat-toolbar
+  color="primary"
+  role="navigation"
+  aria-label="Barra de navegação principal"
+  [class.escondido]="!mostrarHeader"
+>
+
+  <!-- =========================================================
+       LOGO
+  ========================================================== -->
+
+  <a
+    class="brand"
+    routerLink="/"
+  >
+
+    <img
+      src="/logo2.png"
+      alt="STUM"
+      class="brand-logo"
+    />
+
+  </a>
+
+
+  <span class="flex-spacer"></span>
+
+
+  <!-- =========================================================
+       USUÁRIO LOGADO
+  ========================================================== -->
+
+  @if (authSession.isAuthenticated()) {
+
+    <div class="usuario-logado">
+
+      <!-- FOTO NO LUGAR DO EMOJI -->
+
+      @if (authSession.fotoPerfil()) {
+
+        <img
+          [src]="authSession.fotoPerfil()!"
+          alt="Foto de perfil"
+          class="usuario-icone"
+        />
+
+      } @else {
+
+        <!-- EMOJI CASO O USUÁRIO AINDA NÃO TENHA FOTO -->
+
+        <span class="usuario-icone">
+          
+        </span>
+
+      }
+
+
+      <!-- INFORMAÇÕES DO USUÁRIO -->
+
+      <div class="usuario-info">
+
+        <span class="usuario-email">
+          {{ authSession.userEmail() }}
+        </span>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =========================================================
+       BOTÃO MENU MOBILE
+  ========================================================== -->
+
+  <button
+    mat-button
+    class="menu-toggle"
+    type="button"
+    aria-label="Abrir ou fechar menu"
+    [attr.aria-expanded]="menuAberto"
+    aria-controls="nav-principal"
+    (click)="alternarMenu()"
+  >
+
+    {{ menuAberto ? 'Fechar' : 'Menu' }}
+
+    
+  </button>
+  
+
+
+  <!-- =========================================================
+       NAVEGAÇÃO
+  ========================================================== -->
+
+  <nav
+    id="nav-principal"
+    class="header-nav"
+    [class.aberto]="menuAberto"
+    aria-label="Links principais"
+  >
+
+    <!-- =======================================================
+         PRODUTOS
+    ======================================================== -->
+
+    <button
+      mat-button
+      routerLink="/produtos"
+      routerLinkActive="ativo"
+      aria-label="Ir para produtos"
+      (click)="fecharMenu()"
+    >
+
+      Produtos
+
+    </button>
+
+
+    <!-- =======================================================
+         CARRINHO
+    ======================================================== -->
+
+    <button
+      mat-button
+      routerLink="/carrinho"
+      routerLinkActive="ativo"
+      aria-label="Ir para carrinho"
+      (click)="fecharMenu()"
+    >
+
+      Carrinho
+
+    </button>
+    <button
+  mat-button
+  routerLink="/biblioteca"
+  routerLinkActive="ativo"
+  aria-label="Abrir biblioteca"
+  (click)="fecharMenu()"
+>
+  Biblioteca
+</button>
+
+
+    <!-- =======================================================
+         CHECKOUT
+    ======================================================== -->
+
+    <button
+      mat-button
+      routerLink="/checkout"
+      routerLinkActive="ativo"
+      aria-label="Ir para checkout"
+      (click)="fecharMenu()"
+    >
+
+      Checkout ({{ quantidade() }})
+
+    </button>
+
+
+    <!-- =======================================================
+         PERFIL
+    ======================================================== -->
+
+    <button
+      mat-button
+      routerLink="/perfil"
+      routerLinkActive="ativo"
+      aria-label="Abrir perfil"
+      (click)="fecharMenu()"
+    >
+
+       Perfil
+
+    </button>
+
+
+    <!-- =======================================================
+         ADMINISTRAÇÃO
+    ======================================================== -->
+
+    @if (authSession.isAdmin()) {
+
+      <button
+        mat-button
+        routerLink="/admin"
+        routerLinkActive="ativo"
+        class="admin-link"
+        aria-label="Abrir painel administrativo"
+        (click)="fecharMenu()"
+      >
+
+        ⚙ Administração
+
+      </button>
+
+    }
+
+
+    <!-- =======================================================
+         VOLTAR
+    ======================================================== -->
+
+    <a
+      routerLink="/"
+      class="botao-voltar"
+      aria-label="Voltar para a página inicial"
+      (click)="fecharMenu()"
+    >
+
+      Sair
+
+    </a>
+
+  </nav>
+
+</mat-toolbar>
+
+
+<!-- =========================================================
+     BOTÃO PARA VOLTAR AO TOPO
+========================================================== -->
+
+<button
+  class="botao-topo"
+  [class.visivel]="mostrarBotaoTopo"
+  (click)="voltarAoTopo()"
+  aria-label="Voltar ao topo"
+>
+
+  ↑
+
+</button>

@@ -1,0 +1,380 @@
+<app-header style="display: block; margin-top: 0px;"></app-header>
+
+
+
+<section class="produto-detalhes">
+
+  @if (produto(); as jogo) {
+
+    <header class="produto-cabecalho">
+      <h1>{{ jogo.nome }}</h1>
+    </header>
+
+    <div class="produto-container">
+
+      <div class="produto-midia">
+        @if (midiaAtual(); as midia) {
+          <div class="produto-midia__slide" [class.midia-suave]="animacaoMidia()">
+          @if (midia.tipo === 'trailer') {
+          <section class="trailer-steam" aria-label="Trailer oficial da Steam">
+            <div class="trailer-steam__cabecalho">
+              <span class="trailer-steam__marcador"></span>
+              <h2>Trailer oficial</h2>
+            </div>
+
+            <video
+              #trailerVideo
+              class="trailer-steam__video"
+              [title]="'Trailer oficial de ' + jogo.nome"
+              controls
+              playsinline
+              preload="metadata"
+            ></video>
+          </section>
+          } @else {
+          <div class="produto-imagem">
+            <img
+              loading="lazy"
+              decoding="async"
+              [src]="midia.url"
+              [alt]="jogo.nome"
+              class="produto-detalhe-img"
+            >
+          </div>
+          }
+          </div>
+        }
+
+        @if (midias().length > 1) {
+          <div class="produto-galeria" aria-label="Imagens e trailer do jogo">
+            @for (midiaItem of midias(); track midiaItem.url) {
+              <div
+                class="galeria-miniatura"
+                [class.galeria-miniatura--trailer]="midiaItem.tipo === 'trailer'"
+                [class.selecionada]="$index === indiceMidia() % midias().length"
+                (mouseenter)="selecionarMidia($index)"
+              >
+                @if (midiaItem.tipo === 'trailer') {
+                  <span class="galeria-miniatura__play">▶</span>
+                } @else {
+                  <img
+                    [src]="midiaItem.url"
+                    [alt]="'Imagem de ' + jogo.nome"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="galeria-controles">
+          <button type="button" (click)="$event.stopPropagation(); midiaAnterior()" aria-label="Mídia anterior">‹</button>
+          <span>{{ midias().length ? (indiceMidia() % midias().length) + 1 : 0 }} / {{ midias().length }}</span>
+          <button type="button" (click)="$event.stopPropagation(); proximaMidia()" aria-label="Próxima mídia">›</button>
+        </div>
+
+      </div>
+
+      <!-- INFORMAÇÕES -->
+
+      <div class="produto-info">
+        <p class="preco">
+          R$ {{ jogo.preco.toFixed(2) }}
+        </p>
+
+
+        <button
+          mat-raised-button
+          class="botao-comprar"
+          (click)="adicionarAoCarrinho()"
+        >
+          Adicionar ao carrinho
+        </button>
+
+        <button
+          mat-stroked-button
+          routerLink="/produtos"
+        >
+          Voltar para produtos
+        </button>
+
+        <div class="produto-tags" aria-label="Tags do jogo">
+          @for (tag of tags(); track tag) {
+            <span>{{ tag }}</span>
+          }
+        </div>
+
+      </div>
+
+    </div>
+
+    <section class="sinopse-detalhada" aria-label="Sobre este jogo">
+      <div>
+        <span class="sinopse-detalhada__marcador"></span>
+        <h2>Sobre este jogo</h2>
+      </div>
+      <p>{{ jogo.descricao }}</p>
+      <p>
+        Em {{ jogo.nome }}, cada escolha, descoberta e confronto ajuda a construir
+        uma jornada propria. O mundo do jogo foi pensado para que a exploracao,
+        os personagens e os desafios tenham importancia durante toda a experiencia.
+      </p>
+      <p>
+        Conheca os cenarios, aprimore suas habilidades e descubra os detalhes que
+        fazem esta aventura se destacar. Seja enfrentando inimigos, resolvendo
+        misterios ou criando sua propria estrategia, sempre existe algo novo para
+        explorar e dominar.
+      </p>
+    </section>
+
+    <!-- ESPECIFICACOES -->
+
+    <section
+      class="midia-specs-grid"
+      aria-label="Especificacoes tecnicas"
+    >
+      <app-especificacoes-tecnicas>
+      </app-especificacoes-tecnicas>
+
+    </section>
+
+
+    <!-- COMENTÁRIOS -->
+
+    <section class="comentarios-section">
+
+      <div class="comentarios-header">
+
+        <div>
+
+          <h2>
+            Avaliações e comentários
+          </h2>
+
+          <p>
+            O que você achou de
+            <strong>{{ jogo.nome }}</strong>?
+          </p>
+
+        </div>
+
+
+        <span class="total-comentarios">
+
+          {{
+            comentarios().length
+          }}
+
+          @if (comentarios().length === 1) {
+            comentário
+          } @else {
+            comentários
+          }
+
+        </span>
+
+      </div>
+
+
+      <!-- FORMULÁRIO -->
+
+      <div class="comentario-form">
+
+        <label class="avaliacao-label">
+          Sua avaliação
+        </label>
+
+
+        <div
+          class="estrelas-selecao"
+          aria-label="Selecione sua avaliação"
+        >
+
+          @for (
+            estrela of [1, 2, 3, 4, 5];
+            track estrela
+          ) {
+
+            <button
+              type="button"
+              class="estrela-botao"
+              [class.ativa]="estrela <= estrelasSelecionadas()"
+              (click)="selecionarEstrelas(estrela)"
+              [attr.aria-label]="estrela + ' estrelas'"
+            >
+              ★
+            </button>
+
+          }
+
+        </div>
+
+
+        <textarea
+          [(ngModel)]="novoComentario"
+          placeholder="Escreva o que você achou deste jogo..."
+          maxlength="500"
+        ></textarea>
+
+
+        <div class="comentario-form-footer">
+
+          <span class="contador-caracteres">
+
+            {{ novoComentario.length }}/500
+
+          </span>
+
+
+          <button
+            mat-raised-button
+            class="botao-enviar-comentario"
+            (click)="enviarComentario()"
+          >
+            Enviar comentário
+          </button>
+
+        </div>
+
+
+        @if (mensagemErro()) {
+
+          <p class="mensagem-erro">
+
+            {{ mensagemErro() }}
+
+          </p>
+
+        }
+
+      </div>
+
+
+      <!-- LISTA -->
+
+      <div class="lista-comentarios">
+
+        @if (comentarios().length > 0) {
+
+          @for (
+            comentario of comentarios();
+            track comentario.id
+          ) {
+
+            <article class="comentario-card">
+
+              <div class="comentario-topo">
+
+                <div class="usuario-info">
+
+                  <div class="usuario-avatar">
+
+                    {{
+                      comentario.usuario
+                        .charAt(0)
+                        .toUpperCase()
+                    }}
+
+                  </div>
+
+
+                  <div>
+
+                    <h3>
+                      {{ comentario.usuario }}
+                    </h3>
+
+
+                    <time>
+
+                      {{
+                        formatarData(
+                          comentario.data
+                        )
+                      }}
+
+                    </time>
+
+                  </div>
+
+                </div>
+
+
+                <div
+                  class="estrelas-comentario"
+                  [attr.aria-label]="comentario.estrelas + ' de 5 estrelas'"
+                >
+
+                  @for (
+                    estrela of [1, 2, 3, 4, 5];
+                    track estrela
+                  ) {
+
+                    <span
+                      [class.ativa]="estrela <= comentario.estrelas"
+                    >
+                      ★
+                    </span>
+
+                  }
+
+                </div>
+
+              </div>
+
+
+              <p class="comentario-texto">
+
+                {{ comentario.texto }}
+
+              </p>
+
+            </article>
+
+          }
+
+        } @else {
+
+          <div class="sem-comentarios">
+
+            <span>
+              
+            </span>
+
+            <h3>
+              Ainda não há comentários
+            </h3>
+
+            <p>
+              Seja a primeira pessoa a avaliar este jogo!
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    </section>
+
+
+  } @else {
+
+    <h1>
+      Produto nao encontrado.
+    </h1>
+
+
+    <button
+      mat-raised-button
+      routerLink="/produtos"
+    >
+      Voltar para produtos
+    </button>
+
+  }
+
+</section>
+<app-footer style= "display: block; margin-top: -70px;"></app-footer>

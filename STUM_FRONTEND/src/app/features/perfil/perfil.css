@@ -1,0 +1,1573 @@
+/* =========================================================
+   STUM — PERFIL
+   Visual: moderno / gamer / inspirado na Steam
+   Paleta: PRETO + ROXO + CINZA
+   Sem neon exagerado
+========================================================= */
+
+
+/* =========================================================
+   BASE
+========================================================= */
+
+:host {
+  display: block;
+
+  --preto: #080808;
+  --preto-2: #0d0d0f;
+  --preto-3: #121214;
+
+  --cinza-escuro: #18181b;
+  --cinza: #8b8b94;
+  --cinza-claro: #bdbdc5;
+
+  --branco: #f4f4f5;
+
+  --roxo: #7c4dff;
+  --roxo-claro: #9b7aff;
+  --roxo-escuro: #5427c9;
+
+  --borda: rgba(255, 255, 255, 0.08);
+  --borda-roxa: rgba(124, 77, 255, 0.35);
+
+  color: var(--branco);
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+}
+
+
+/* =========================================================
+   PÁGINA
+========================================================= */
+
+.perfil-page {
+  min-height: 100vh;
+
+  box-sizing: border-box;
+
+  padding:
+    115px
+    6%
+    100px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #0b0b0d 0%,
+      #080808 55%,
+      #060606 100%
+    );
+
+  color: var(--branco);
+}
+
+
+/* =========================================================
+   TOPO
+========================================================= */
+
+.perfil-topo {
+  width: min(1180px, 100%);
+
+  margin:
+    0
+    auto
+    34px;
+
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: space-between;
+
+  gap: 30px;
+
+  padding-bottom: 24px;
+
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+}
+
+
+/* =========================================================
+   EYEBROW
+========================================================= */
+
+.eyebrow {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: var(--roxo-claro);
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  letter-spacing: 1.8px;
+
+  text-transform: uppercase;
+}
+
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.perfil-topo h1 {
+  margin: 0 0 8px;
+
+  color: var(--branco);
+
+  font-size:
+    clamp(32px, 4vw, 46px);
+
+  line-height: 1;
+
+  font-weight: 700;
+
+  letter-spacing: -1.5px;
+}
+
+
+.perfil-topo p {
+  margin: 0;
+
+  max-width: 560px;
+
+  color: var(--cinza);
+
+  font-size: 14px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   VOLTAR PARA LOJA
+========================================================= */
+
+.voltar-loja {
+  flex-shrink: 0;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: 38px;
+
+  padding:
+    0
+    15px;
+
+  border:
+    1px solid
+    var(--borda);
+
+  border-radius: 5px;
+
+  background:
+    rgba(255, 255, 255, 0.035);
+
+  color: var(--cinza-claro);
+
+  font-size: 12px;
+
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+
+.voltar-loja:hover {
+  background:
+    rgba(124, 77, 255, 0.10);
+
+  border-color:
+    var(--borda-roxa);
+
+  color: var(--branco);
+}
+
+
+/* =========================================================
+   CONTAINER
+========================================================= */
+
+.perfil-container {
+  width: min(1180px, 100%);
+
+  margin: 0 auto;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 22px;
+}
+
+
+/* =========================================================
+   CARD PRINCIPAL DO USUÁRIO
+========================================================= */
+
+.perfil-card {
+  display: grid;
+
+  grid-template-columns:
+    230px
+    minmax(0, 1fr);
+
+  align-items: center;
+
+  gap: 35px;
+
+  min-height: 250px;
+
+  padding: 30px;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(25, 25, 28, 0.96),
+      rgba(12, 12, 14, 0.96)
+    );
+
+  border:
+    1px solid
+    var(--borda);
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 18px 45px
+    rgba(0, 0, 0, 0.38);
+}
+
+
+/* =========================================================
+   FOTO
+========================================================= */
+
+.foto-area {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+}
+
+
+.foto-wrapper {
+  position: relative;
+
+  width: 150px;
+  height: 150px;
+}
+
+
+.foto-perfil {
+  display: block;
+
+  width: 150px;
+  height: 150px;
+
+  object-fit: cover;
+
+  border-radius: 50%;
+
+  border:
+    2px solid
+    rgba(32, 32, 32, 0.55);
+
+  background:
+    var(--preto-3);
+
+  box-shadow:
+    0 12px 30px
+    rgba(0, 0, 0, 0.45);
+}
+
+
+/* =========================================================
+   BOTÃO DA CÂMERA
+========================================================= */
+
+.botao-foto {
+  position: absolute;
+
+  right: -7px;
+  bottom: -7px;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.15);
+
+  border-radius: 6px;
+
+  background:
+    #17171a;
+
+  color: white;
+
+  font-size: 15px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+.botao-foto:hover {
+  background:
+    var(--roxo);
+
+  transform:
+    translateY(-2px);
+}
+
+
+.foto-legenda {
+  color:
+    #66666e;
+
+  font-size: 10px;
+
+  text-align: center;
+}
+
+
+/* =========================================================
+   INFORMAÇÕES DO PERFIL
+========================================================= */
+
+.perfil-info {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+}
+
+
+.perfil-label {
+  margin-bottom: 8px;
+
+  color: #686870;
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  letter-spacing: 1.4px;
+}
+
+
+.perfil-info h2 {
+  margin: 0 0 15px;
+
+  color: var(--branco);
+
+  font-size: 30px;
+
+  font-weight: 600;
+
+  letter-spacing: -0.8px;
+}
+
+
+/* =========================================================
+   EMAIL
+========================================================= */
+
+.email {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  margin-bottom: 22px;
+
+  color: var(--cinza);
+}
+
+
+.email span {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 27px;
+  height: 27px;
+
+  border-radius: 5px;
+
+  background:
+    rgba(124, 77, 255, 0.10);
+
+  color:
+    var(--roxo-claro);
+
+  font-size: 13px;
+}
+
+
+.email p {
+  margin: 0;
+
+  color: var(--cinza);
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   INPUT NOME
+========================================================= */
+
+.input-nome {
+  width: min(100%, 400px);
+
+  height: 44px;
+
+  margin-bottom: 15px;
+
+  padding:
+    0
+    13px;
+
+  box-sizing: border-box;
+
+  outline: none;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.10);
+
+  border-radius: 5px;
+
+  background:
+    #101012;
+
+  color:
+    var(--branco);
+
+  font-family: inherit;
+
+  font-size: 13px;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+
+.input-nome:focus {
+  background:
+    #121214;
+
+  border-color:
+    rgba(124, 77, 255, 0.55);
+}
+
+
+.input-nome::placeholder {
+  color:
+    #55555c;
+}
+
+
+/* =========================================================
+   BOTÃO EDITAR
+========================================================= */
+
+.botao-editar {
+  min-height: 38px;
+
+  padding:
+    0
+    18px;
+
+  border:
+    1px solid
+    rgba(124, 77, 255, 0.38);
+
+  border-radius: 5px;
+
+  background:
+    rgba(124, 77, 255, 0.12);
+
+  color:
+    var(--roxo-claro);
+
+  font-family: inherit;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+.botao-editar:hover {
+  background:
+    rgba(124, 77, 255, 0.20);
+
+  border-color:
+    rgba(124, 77, 255, 0.55);
+}
+
+
+/* =========================================================
+   BOTÕES DE EDIÇÃO
+========================================================= */
+
+.botoes-edicao {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+}
+
+
+.botao-salvar,
+.botao-cancelar {
+  min-height: 38px;
+
+  padding:
+    0
+    16px;
+
+  border-radius: 5px;
+
+  font-family: inherit;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+.botao-salvar {
+  border:
+    1px solid
+    rgba(124, 77, 255, 0.5);
+
+  background:
+    var(--roxo-escuro);
+
+  color: white;
+}
+
+
+.botao-salvar:hover {
+  background:
+    var(--roxo);
+}
+
+
+.botao-cancelar {
+  border:
+    1px solid
+    var(--borda);
+
+  background:
+    transparent;
+
+  color:
+    var(--cinza-claro);
+}
+
+
+.botao-cancelar:hover {
+  background:
+    rgba(255, 255, 255, 0.05);
+}
+
+
+/* =========================================================
+   ESTATÍSTICAS
+========================================================= */
+
+.estatisticas {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 14px;
+}
+
+
+.estatistica-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  min-height: 92px;
+
+  padding:
+    18px;
+
+  box-sizing: border-box;
+
+  background:
+    #0d0d0f;
+
+  border:
+    1px solid
+    var(--borda);
+
+  border-radius: 5px;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+.estatistica-card:hover {
+  background:
+    #111114;
+
+  border-color:
+    rgba(124, 77, 255, 0.25);
+}
+
+
+.estatistica-icone {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 5px;
+
+  background:
+    rgba(124, 77, 255, 0.10);
+
+  font-size: 18px;
+}
+
+
+.estatistica-card span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color:
+    #77777f;
+
+  font-size: 10px;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.8px;
+}
+
+
+.estatistica-card strong {
+  display: block;
+
+  color:
+    var(--branco);
+
+  font-size: 17px;
+
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   MENSAGEM
+========================================================= */
+
+.mensagem {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  padding:
+    13px
+    16px;
+
+  border:
+    1px solid
+    rgba(124, 77, 255, 0.25);
+
+  border-radius: 5px;
+
+  background:
+    rgba(124, 77, 255, 0.07);
+
+  color:
+    var(--roxo-claro);
+
+  font-size: 12px;
+}
+
+
+.mensagem span {
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   BIBLIOTECA
+========================================================= */
+
+.biblioteca {
+  padding:
+    28px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #111113,
+      #0a0a0c
+    );
+
+  border:
+    1px solid
+    var(--borda);
+
+  border-radius: 6px;
+}
+
+
+/* =========================================================
+   CABEÇALHO DA BIBLIOTECA
+========================================================= */
+
+.biblioteca-header {
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding-bottom: 20px;
+
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.06);
+}
+
+
+.biblioteca-header h2 {
+  margin: 0 0 7px;
+
+  color:
+    var(--branco);
+
+  font-size: 25px;
+
+  font-weight: 600;
+}
+
+
+.biblioteca-header p {
+  margin: 0;
+
+  color:
+    var(--cinza);
+
+  font-size: 12px;
+}
+
+
+.contador {
+  flex-shrink: 0;
+
+  padding:
+    7px
+    11px;
+
+  border-radius: 4px;
+
+  background:
+    rgba(124, 77, 255, 0.10);
+
+  color:
+    var(--roxo-claro);
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   BIBLIOTECA VAZIA
+========================================================= */
+
+.biblioteca-vazia {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: 280px;
+
+  padding:
+    40px
+    20px;
+
+  text-align: center;
+}
+
+
+.biblioteca-icone {
+  width: 65px;
+  height: 65px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 18px;
+
+  border:
+    1px solid
+    rgba(124, 77, 255, 0.25);
+
+  border-radius: 6px;
+
+  background:
+    rgba(124, 77, 255, 0.08);
+
+  font-size: 25px;
+}
+
+
+.biblioteca-vazia h3 {
+  margin: 0 0 8px;
+
+  color:
+    var(--branco);
+
+  font-size: 17px;
+
+  font-weight: 600;
+}
+
+
+.biblioteca-vazia p {
+  margin: 0 0 20px;
+
+  color:
+    var(--cinza);
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   BOTÃO EXPLORAR
+========================================================= */
+
+.botao-explorar {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+
+  padding:
+    0
+    17px;
+
+  border:
+    1px solid
+    rgba(124, 77, 255, 0.4);
+
+  border-radius: 5px;
+
+  background:
+    rgba(124, 77, 255, 0.13);
+
+  color:
+    var(--roxo-claro);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+.botao-explorar:hover {
+  background:
+    rgba(124, 77, 255, 0.22);
+
+  border-color:
+    rgba(124, 77, 255, 0.55);
+}
+
+
+/* =========================================================
+   JOGOS DA BIBLIOTECA
+========================================================= */
+
+.jogos-perfil {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fill,
+      minmax(220px, 1fr)
+    );
+
+  gap: 16px;
+
+  padding-top: 22px;
+}
+
+
+/* =========================================================
+   CARD DO JOGO
+========================================================= */
+
+.jogo-perfil-card {
+  min-width: 0;
+
+  overflow: hidden;
+
+  display: flex;
+
+  flex-direction: column;
+
+  background:
+    #0c0c0e;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius: 7px;
+
+  box-shadow:
+    0 10px 25px
+    rgba(0, 0, 0, 0.25);
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+
+.jogo-perfil-card:hover {
+  transform:
+    translateY(-3px);
+
+  background:
+    #101012;
+
+  border-color:
+    rgba(124, 77, 255, 0.32);
+}
+
+
+/* =========================================================
+   CAPA DO JOGO
+========================================================= */
+
+.jogo-perfil-capa {
+  width: 100%;
+
+  aspect-ratio: 16 / 9;
+
+  overflow: hidden;
+
+  background:
+    #080808;
+}
+
+
+.jogo-perfil-capa img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition:
+    transform 0.3s ease;
+}
+
+
+.jogo-perfil-card:hover
+.jogo-perfil-capa img {
+  transform:
+    scale(1.04);
+}
+
+
+/* =========================================================
+   INFORMAÇÕES DO JOGO
+========================================================= */
+
+.jogo-perfil-info {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+
+  padding:
+    15px;
+}
+
+
+.jogo-perfil-info h3 {
+  margin: 0;
+
+  overflow: hidden;
+
+  color:
+    var(--branco);
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  line-height: 1.3;
+
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   BOTÕES DO JOGO
+========================================================= */
+
+.jogo-perfil-acoes {
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    1fr;
+
+  gap: 8px;
+}
+
+
+.jogo-btn-jogar,
+.jogo-btn-loja {
+  min-height: 36px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  padding:
+    0
+    10px;
+
+  border-radius: 4px;
+
+  font-family: inherit;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+/* =========================================================
+   BOTÃO JOGAR
+========================================================= */
+
+.jogo-btn-jogar {
+  border:
+    1px solid
+    rgba(124, 77, 255, 0.45);
+
+  background:
+    var(--roxo-escuro);
+
+  color:
+    white;
+}
+
+
+.jogo-btn-jogar:hover {
+  background:
+    var(--roxo);
+
+  border-color:
+    rgba(155, 122, 255, 0.65);
+
+  transform:
+    translateY(-1px);
+}
+
+
+/* =========================================================
+   BOTÃO VER PRODUTO
+========================================================= */
+
+.jogo-btn-loja {
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.10);
+
+  background:
+    rgba(255, 255, 255, 0.035);
+
+  color:
+    var(--cinza-claro);
+}
+
+
+.jogo-btn-loja:hover {
+  background:
+    rgba(255, 255, 255, 0.07);
+
+  border-color:
+    rgba(255, 255, 255, 0.16);
+
+  color:
+    var(--branco);
+
+  transform:
+    translateY(-1px);
+}
+
+
+/* =========================================================
+   ZONA DA CONTA
+========================================================= */
+
+.zona-conta {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 25px;
+
+  padding:
+    24px 28px;
+
+  background:
+    #0c0c0e;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.07);
+
+  border-radius: 6px;
+}
+
+
+.zona-conta h2 {
+  margin: 0 0 6px;
+
+  color:
+    var(--branco);
+
+  font-size: 20px;
+
+  font-weight: 600;
+}
+
+
+.zona-conta p {
+  margin: 0;
+
+  color:
+    var(--cinza);
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   BOTÃO SAIR
+========================================================= */
+
+.botao-sair {
+  flex-shrink: 0;
+
+  min-height: 40px;
+
+  padding:
+    0
+    18px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.10);
+
+  border-radius: 5px;
+
+  background:
+    rgba(255, 255, 255, 0.035);
+
+  color:
+    #c5c5ca;
+
+  font-family: inherit;
+
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+
+.botao-sair:hover {
+  background:
+    rgba(255, 80, 90, 0.08);
+
+  border-color:
+    rgba(255, 80, 90, 0.25);
+
+  color:
+    #ff8b91;
+}
+
+
+/* =========================================================
+   RESPONSIVO — TABLET
+========================================================= */
+
+@media (max-width: 850px) {
+
+  .perfil-page {
+    padding:
+      105px
+      4%
+      90px;
+  }
+
+
+  .perfil-topo {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+
+  .voltar-loja {
+    width: 100%;
+  }
+
+
+  .perfil-card {
+    grid-template-columns:
+      180px
+      minmax(0, 1fr);
+
+    gap: 25px;
+
+    padding: 25px;
+  }
+
+
+  .foto-wrapper,
+  .foto-perfil {
+    width: 125px;
+    height: 125px;
+  }
+
+
+  .estatisticas {
+    grid-template-columns: 1fr;
+  }
+
+
+  .jogos-perfil {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+}
+
+
+/* =========================================================
+   RESPONSIVO — CELULAR
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .perfil-page {
+    padding:
+      95px
+      15px
+      75px;
+  }
+
+
+  .perfil-topo {
+    margin-bottom: 25px;
+
+    gap: 20px;
+  }
+
+
+  .perfil-topo h1 {
+    font-size: 34px;
+  }
+
+
+  .perfil-topo p {
+    font-size: 13px;
+  }
+
+
+  .perfil-card {
+    grid-template-columns: 1fr;
+
+    justify-items: center;
+
+    text-align: center;
+
+    padding:
+      25px
+      20px;
+  }
+
+
+  .perfil-info {
+    width: 100%;
+
+    align-items: center;
+  }
+
+
+  .perfil-info h2 {
+    font-size: 25px;
+  }
+
+
+  .email {
+    justify-content: center;
+  }
+
+
+  .input-nome {
+    width: 100%;
+  }
+
+
+  .botoes-edicao {
+    justify-content: center;
+  }
+
+
+  .estatistica-card {
+    min-height: 82px;
+  }
+
+
+  .biblioteca {
+    padding:
+      20px
+      16px;
+  }
+
+
+  .biblioteca-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+
+  .contador {
+    align-self: flex-start;
+  }
+
+
+  .jogos-perfil {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+
+    padding-top: 18px;
+  }
+
+
+  .jogo-perfil-capa {
+    aspect-ratio: 16 / 9;
+  }
+
+
+  .jogo-perfil-info {
+    padding:
+      14px;
+  }
+
+
+  .jogo-perfil-acoes {
+    grid-template-columns:
+      1fr
+      1fr;
+  }
+
+
+  .biblioteca-vazia {
+    min-height: 250px;
+
+    padding:
+      30px
+      10px;
+  }
+
+
+  .zona-conta {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    padding:
+      22px
+      20px;
+  }
+
+
+  .botao-sair {
+    width: 100%;
+  }
+
+}
+
+
+/* =========================================================
+   TELAS MUITO PEQUENAS
+========================================================= */
+
+@media (max-width: 380px) {
+
+  .perfil-page {
+    padding-left: 12px;
+
+    padding-right: 12px;
+  }
+
+
+  .perfil-card {
+    padding:
+      22px
+      15px;
+  }
+
+
+  .foto-wrapper,
+  .foto-perfil {
+    width: 110px;
+
+    height: 110px;
+  }
+
+
+  .perfil-info h2 {
+    font-size: 22px;
+  }
+
+
+  .biblioteca-header h2 {
+    font-size: 22px;
+  }
+
+
+  .jogo-perfil-acoes {
+    grid-template-columns: 1fr;
+  }
+
+
+  .jogo-btn-jogar,
+  .jogo-btn-loja {
+    width: 100%;
+  }
+
+}

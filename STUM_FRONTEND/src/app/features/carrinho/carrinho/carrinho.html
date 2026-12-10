@@ -1,0 +1,63 @@
+
+<app-header></app-header>
+
+<section class="carrinho-page">
+  <header class="carrinho-header">
+    
+<br><br>
+<br><br>
+    <div>
+      <p class="eyebrow">STUM // CARRINHO</p>
+      <h1>Seu carrinho</h1>
+    </div>
+    <p class="subtitle">Revise os itens antes de finalizar a compra.</p>
+  </header>
+
+  <div class="carrinho-info">
+    <span>{{ quantidadeTexto() }}</span>
+    <strong>R$ {{ totalComDesconto.toFixed(2) }}</strong>
+  </div>
+
+  <div *ngIf="itens().length === 0; else carrinhoComItens" class="cart-page__empty-state">
+    <section class="empty-cart" aria-live="polite">
+    
+      <h2>Seu carrinho está vazio</h2>
+      <p>Explore o catálogo e encontre seu próximo jogo favorito.</p>
+      <a routerLink="/produtos" class="empty-cart__cta">Explorar jogos</a>
+    </section>
+  </div>
+
+  <ng-template #carrinhoComItens>
+    <div class="cart-layout">
+      <div class="cart-items">
+        <app-cart-item
+          *ngFor="let item of itensFila"
+          [item]="item"
+          [removing]="removendoId === item.id"
+          (increment)="aumentarQuantidade($event)"
+          (decrement)="diminuirQuantidade($event)"
+          (remove)="remover($event)"
+        ></app-cart-item>
+      </div>
+
+      <app-cart-summary
+        [subtotal]="subtotal()"
+        [desconto]="desconto"
+        [total]="totalComDesconto"
+        [cupom]="cupom"
+        [cupomError]="cupomError"
+        [faltamParaFreteGratis]="faltamParaFreteGratis()"
+        (cupomChange)="cupom = $event"
+        (apply)="aplicarCupom()"
+        (checkout)="null"
+      ></app-cart-summary>
+    </div>
+
+    <div class="acoes-carrinho">
+      <button type="button" class="ghost-action" (click)="limpar()">Limpar carrinho</button>
+      <a routerLink="/checkout" class="primary-action">Ir para checkout <span aria-hidden="true">→</span></a>
+    </div>
+  </ng-template>
+</section>
+
+<app-footer style= "display: block; margin-top: -70px;"></app-footer>

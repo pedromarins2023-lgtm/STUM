@@ -1,0 +1,859 @@
+<!-- ========================================================= -->
+<!-- CABEÇALHO -->
+<!-- ========================================================= -->
+
+<app-header style="display: block; margin-top: 0px;"></app-header>
+
+
+<!-- ========================================================= -->
+<!-- CONTEÚDO PRINCIPAL -->
+<!-- ========================================================= -->
+
+<section class="produtos-section">
+
+
+  <!-- ======================================================= -->
+  <!-- HERO PRINCIPAL STUM -->
+  <!-- ======================================================= -->
+
+  <section class="hero-stum">
+
+    <div class="hero-stum__conteudo">
+
+
+      <!-- TEXTO -->
+
+      <div class="hero-stum__texto">
+
+        <span class="hero-stum__tag">
+          STUM GAMES
+        </span>
+
+        <h1>
+          Encontre seu próximo jogo.
+        </h1>
+
+        <p>
+          Explore jogos, descubra novas experiências e encontre
+          os melhores títulos para montar sua coleção.
+        </p>
+
+
+        <!-- BOTÕES DO HERO -->
+
+        <div class="hero-stum__botoes">
+
+          <a
+            routerLink="."
+            fragment="jogos"
+            class="hero-botao hero-botao--principal"
+          >
+            Explorar jogos
+          </a>
+
+          <a
+            routerLink="."
+            fragment="ofertas"
+            class="hero-botao hero-botao--secundario"
+          >
+            Ver ofertas
+          </a>
+
+        </div>
+
+      </div>
+
+
+      <!-- VISUAL -->
+
+      <div class="hero-stum__visual">
+
+        <div class="hero-stum__glow"></div>
+
+        <img
+          src="/logo2.png"
+          alt="STUM"
+          class="hero-stum__logo"
+        >
+
+      </div>
+
+    </div>
+
+
+    <!-- CURVA INFERIOR -->
+
+    <div class="hero-stum__onda"></div>
+
+
+    <!-- ===================================================== -->
+    <!-- CARROSSEL DE IMAGENS -->
+    <!-- ===================================================== -->
+
+    <section
+      class="carrossel-container"
+      aria-label="Carrossel de Imagens"
+    >
+
+      <div class="carrossel-wrapper">
+
+
+        <!-- Seta Esquerda -->
+
+        <button
+          type="button"
+          class="seta seta-esquerda"
+          (click)="imagemAnterior()"
+          aria-label="Imagem anterior"
+        >
+          &#10094;
+        </button>
+
+
+        <!-- Slide de Imagem -->
+
+        <div class="carrossel-slide">
+
+          <img
+            [src]="imagens[indexImagemAtual()]"
+            alt="Banner em destaque"
+            loading="eager"
+          >
+
+        </div>
+
+
+        <!-- Seta Direita -->
+
+        <button
+          type="button"
+          class="seta seta-direita"
+          (click)="proximaImagem()"
+          aria-label="Próxima imagem"
+        >
+          &#10095;
+        </button>
+
+
+        <!-- Indicadores -->
+
+        <div class="carrossel-indicadores">
+
+          <button
+            *ngFor="let img of imagens; let i = index"
+            type="button"
+            class="ponto"
+            [class.ativo]="i === indexImagemAtual()"
+            (click)="irParaImagem(i)"
+            [attr.aria-label]="'Ir para imagem ' + (i + 1)"
+          ></button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- BUSCA -->
+  <!-- ======================================================= -->
+
+  <section
+    class="busca-inteligente"
+    aria-label="Busca inteligente de jogos"
+  >
+
+    <div class="busca-campo-wrap">
+
+      <input
+        type="search"
+        class="busca-campo"
+        placeholder="Busque por nome, genero, plataforma ou item desejado"
+        [value]="busca()"
+        (input)="atualizarBusca(($any($event.target)).value)"
+        (focus)="autocompleteAberto.set(true)"
+      >
+
+
+      <button
+        *ngIf="busca()"
+        type="button"
+        class="busca-limpar"
+        aria-label="Limpar busca"
+        (click)="limparBusca()"
+      >
+        Limpar
+      </button>
+
+
+      <ul
+        *ngIf="autocompleteAberto() && sugestoesBusca().length > 0"
+        class="autocomplete-lista"
+      >
+
+        <li
+          *ngFor="let sugestao of sugestoesBusca()"
+        >
+
+          <button
+            type="button"
+            class="sugestao-botao"
+            (click)="selecionarSugestao(sugestao)"
+          >
+
+            <img
+              [src]="sugestao.imagem"
+              [alt]="sugestao.nome"
+              loading="lazy"
+              decoding="async"
+            >
+
+            <div>
+
+              <p class="sugestao-nome">
+                {{ sugestao.nome }}
+              </p>
+
+              <p class="sugestao-preco">
+
+                R$ {{ formatarPreco(sugestao.preco) }}
+
+                <span
+                  *ngIf="percentualDesconto(sugestao) > 0"
+                  class="sugestao-desconto"
+                >
+                  -{{ percentualDesconto(sugestao) }}%
+                </span>
+
+              </p>
+
+            </div>
+
+          </button>
+
+        </li>
+
+      </ul>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- FILTROS -->
+  <!-- ======================================================= -->
+
+  <section
+    class="filtros-avancados"
+    aria-label="Filtros multicriterio"
+  >
+
+    <div class="filtros-grid">
+
+
+      <!-- PLATAFORMA -->
+
+      <div class="filtro-grupo">
+
+        <p>
+          Plataforma
+        </p>
+
+        <div class="filtro-opcoes">
+
+          <button
+            type="button"
+            *ngFor="let plataforma of opcoesPlataforma()"
+            class="filtro-chip"
+            [class.ativo]="estaSelecionado(plataforma, plataformasSelecionadas())"
+            (click)="toggleFiltroLista(plataforma, 'plataforma')"
+          >
+            {{ plataforma }}
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- ATIVAÇÃO -->
+
+      <div class="filtro-grupo">
+
+        <p>
+          Ativacao
+        </p>
+
+        <div class="filtro-opcoes">
+
+          <button
+            type="button"
+            *ngFor="let ativacao of opcoesAtivacao()"
+            class="filtro-chip"
+            [class.ativo]="estaSelecionado(ativacao, ativacoesSelecionadas())"
+            (click)="toggleFiltroLista(ativacao, 'ativacao')"
+          >
+            {{ ativacao }}
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- GÊNERO -->
+
+      <div class="filtro-grupo">
+
+        <p>
+          Genero
+        </p>
+
+        <div class="filtro-opcoes">
+
+          <button
+            type="button"
+            *ngFor="let genero of opcoesGenero()"
+            class="filtro-chip"
+            [class.ativo]="estaSelecionado(genero, generosSelecionados())"
+            (click)="toggleFiltroLista(genero, 'genero')"
+          >
+            {{ genero }}
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- SUBGÊNERO -->
+
+      <div class="filtro-grupo">
+
+        <p>
+          Subgenero
+        </p>
+
+        <div class="filtro-opcoes">
+
+          <button
+            type="button"
+            *ngFor="let subgenero of opcoesSubgenero()"
+            class="filtro-chip"
+            [class.ativo]="estaSelecionado(subgenero, subgenerosSelecionados())"
+            (click)="toggleFiltroLista(subgenero, 'subgenero')"
+          >
+            {{ subgenero }}
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- COMPATIBILIDADE -->
+
+      <div class="filtro-grupo">
+
+        <p>
+          Compatibilidade
+        </p>
+
+        <div class="filtro-opcoes">
+
+          <button
+            type="button"
+            *ngFor="let sistema of opcoesCompatibilidade()"
+            class="filtro-chip"
+            [class.ativo]="estaSelecionado(sistema, compatibilidadesSelecionadas())"
+            (click)="toggleFiltroLista(sistema, 'compatibilidade')"
+          >
+            {{ sistema }}
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- PREÇO -->
+
+      <div class="filtro-grupo">
+
+        <p>
+          Faixa de preco
+        </p>
+
+        <select
+          class="filtro-select"
+          [value]="faixaPreco()"
+          (change)="atualizarFaixaPreco(($any($event.target)).value)"
+        >
+
+          <option value="all">
+            Todos os precos
+          </option>
+
+          <option value="ate100">
+            Ate R$ 100
+          </option>
+
+          <option value="100a250">
+            R$ 100 a R$ 250
+          </option>
+
+          <option value="250a500">
+            R$ 250 a R$ 500
+          </option>
+
+          <option value="acima500">
+            Acima de R$ 500
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- AÇÕES -->
+
+    <div class="filtros-acoes">
+
+      <button
+        type="button"
+        class="filtro-toggle"
+        [class.ativo]="apenasOfertas()"
+        (click)="toggleSomenteOfertas()"
+      >
+        Mostrar apenas ofertas e saldao
+      </button>
+
+
+      <button
+        type="button"
+        class="filtro-limpar"
+        (click)="limparFiltros()"
+      >
+        Limpar filtros
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- DESTAQUE -->
+  <!-- ======================================================= -->
+
+  <section
+    class="painel-destaque"
+    aria-label="Midia em destaque"
+  >
+
+    <div
+      class="painel-destaque__conteudo"
+      *ngIf="produtoDestaque() as destaque"
+    >
+
+      <img
+        [src]="destaque.imagem"
+        [alt]="destaque.nome"
+        loading="lazy"
+        decoding="async"
+      >
+
+      <div>
+
+        <p class="pill-destaque">
+          Painel de midia
+        </p>
+
+        <h2>
+          {{ destaque.nome }}
+        </h2>
+
+        <p>
+          {{ destaque.descricao }}
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- MAIS DESEJADOS -->
+  <!-- ======================================================= -->
+
+  <section
+    class="secao-catalogo"
+    aria-label="Mais desejados"
+    *ngIf="maisDesejados().length > 0"
+  >
+
+    <!-- ÂNCORA DOS JOGOS -->
+
+    <section id="jogos">
+
+      <h2>
+        Mais desejados
+      </h2>
+
+      <div class="produtos-grid">
+
+        <ng-container
+          *ngTemplateOutlet="listaCards; context: { produtosSecao: maisDesejados() }"
+        ></ng-container>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================== -->
+    <!-- DESTAQUE -->
+    <!-- ===================================================== -->
+
+    <section
+      class="painel-destaque"
+      aria-label="Midia em destaque"
+    >
+
+      <div
+        class="painel-destaque__conteudo"
+        *ngIf="produtoDestaque() as destaque"
+      >
+
+        <img
+          [src]="destaque.imagem"
+          [alt]="destaque.nome"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <div>
+
+          <p class="pill-destaque">
+            Painel de midia
+          </p>
+
+          <h2>
+            {{ destaque.nome }}
+          </h2>
+
+          <p>
+            {{ destaque.descricao }}
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- LANÇAMENTOS -->
+  <!-- ======================================================= -->
+
+  <section
+    class="secao-catalogo"
+    aria-label="Lancamentos e pre-vendas"
+    *ngIf="lancamentosPreVendas().length > 0"
+  >
+
+    <h2>
+      Lancamentos e pre-vendas
+    </h2>
+
+    <div class="produtos-grid">
+
+      <ng-container
+        *ngTemplateOutlet="listaCards; context: { produtosSecao: lancamentosPreVendas() }"
+      ></ng-container>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- DESCONTOS -->
+  <!-- ======================================================= -->
+
+  <section
+    id="ofertas"
+    class="secao-catalogo"
+    aria-label="Descontos e saldao"
+    *ngIf="descontosSalao().length > 0"
+  >
+
+    <h2>
+      Descontos / saldao
+    </h2>
+
+    <div class="produtos-grid">
+
+      <ng-container
+        *ngTemplateOutlet="listaCards; context: { produtosSecao: descontosSalao() }"
+      ></ng-container>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- OUTROS -->
+  <!-- ======================================================= -->
+
+  <section
+    class="secao-catalogo"
+    aria-label="Demais produtos"
+    *ngIf="produtosSemSecao().length > 0"
+  >
+
+    <h2>
+      Explorar mais
+    </h2>
+
+    <div class="produtos-grid">
+
+      <ng-container
+        *ngTemplateOutlet="listaCards; context: { produtosSecao: produtosSemSecao() }"
+      ></ng-container>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================= -->
+  <!-- ESTADO VAZIO -->
+  <!-- ======================================================= -->
+
+  <p
+    *ngIf="catalogoFiltrado().length === 0"
+    class="status-vazio"
+  >
+    Nenhum produto encontrado para os filtros selecionados.
+  </p>
+
+
+  <!-- ======================================================= -->
+  <!-- TEMPLATE DOS CARDS -->
+  <!-- ======================================================= -->
+
+  <ng-template
+    #listaCards
+    let-produtosSecao="produtosSecao"
+  >
+
+    <ng-container
+      *ngFor="let produto of produtosSecao"
+    >
+
+      <div
+        class="card-produto"
+        (mouseenter)="definirDestaque(produto); iniciarPreviewVideo(produto)"
+        (mouseleave)="encerrarPreviewVideo()"
+      >
+
+
+        <!-- BADGES -->
+
+        <div class="card-badges">
+
+          <span
+            *ngIf="percentualDesconto(produto) > 0"
+            class="badge-oferta"
+          >
+            -{{ percentualDesconto(produto) }}%
+          </span>
+
+
+          <span
+            *ngIf="produto.cashback"
+            class="badge-cashback"
+          >
+            Cashback
+          </span>
+
+
+          <span class="badge-regiao">
+            {{ produto.regiao }}
+          </span>
+
+        </div>
+
+
+        <!-- IMAGEM -->
+
+        <div class="midia-produto">
+
+          <img
+            class="imagem-produto"
+            loading="lazy"
+            decoding="async"
+            [src]="produto.imagem"
+            [alt]="produto.nome"
+          >
+
+
+          @if (produtoEmPreview() === produto.nome) {
+
+            <div class="steam-preview">
+
+              <img
+                class="steam-preview__imagem"
+                [class.preview-imagem-suave]="animacaoPreview()"
+                [src]="imagemPreview(produto)"
+                [alt]="produto.nome"
+                loading="eager"
+              >
+
+
+              <div class="steam-preview__conteudo">
+
+                <strong>
+                  {{ produto.nome }}
+                </strong>
+
+                <span>
+                  {{ produto.genero }} · {{ produto.plataforma.join(' / ') }}
+                </span>
+
+                <small>
+                  {{ produto.descricao }}
+                </small>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <!-- CONTEÚDO -->
+
+        <div class="conteudo-produto">
+
+          <h3>
+            {{ produto.nome }}
+          </h3>
+
+
+          <p class="meta-produto">
+
+            @if (produto.tags?.length) {
+
+              {{ produto.tags.slice(0, 3).join(' · ') }}
+
+            } @else {
+
+              {{ produto.genero }} ·
+              {{ produto.subgenero }} ·
+              {{ produto.ativacao }}
+
+            }
+
+          </p>
+
+
+          <!-- PREÇO -->
+
+          <div class="bloco-preco">
+
+            <span
+              class="preco-original"
+              *ngIf="produto.precoOriginal > produto.preco"
+            >
+              R$ {{ formatarPreco(produto.precoOriginal) }}
+            </span>
+
+
+            <span class="preco-promocional">
+              R$ {{ formatarPreco(produto.preco) }}
+            </span>
+
+          </div>
+
+
+          <!-- BOTÕES -->
+
+          <div class="botoes-produto">
+
+            <button
+              mat-raised-button
+              class="button"
+              [routerLink]="['/produtos', produto.nome]"
+            >
+              Ver produto
+            </button>
+
+
+            <button
+              mat-stroked-button
+              class="buttonverde"
+              (click)="adicionarAoCarrinho(produto)"
+            >
+              Adicionar ao carrinho
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </ng-template>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- CARRINHO -->
+<!-- ========================================================= -->
+
+<button
+  type="button"
+  class="carrinho-widget"
+  aria-label="Ir para o carrinho"
+  routerLink="/carrinho"
+>
+
+  <span
+    class="carrinho-widget__icone"
+    aria-hidden="true"
+  >
+    🛒
+  </span>
+
+
+  <span class="carrinho-widget__badge">
+    {{ quantidadeCarrinho() }}
+  </span>
+
+</button>
+
+
+<!-- ========================================================= -->
+<!-- RODAPÉ -->
+<!-- ========================================================= -->
+
+<app-footer style="display: block; margin-top: -70px;"></app-footer>

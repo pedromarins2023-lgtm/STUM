@@ -1,0 +1,145 @@
+<footer class="footer">
+
+  <div class="footer-container">
+
+
+    <!-- STUM -->
+
+    <div class="footer-coluna footer-sobre">
+
+      <h2>
+        STUM
+      </h2>
+
+      <p>
+        Sua plataforma para encontrar jogos, conteúdos
+        e experiências para todos os tipos de jogadores.
+      </p>
+
+    </div>
+
+
+    <!-- CONTATO -->
+
+    <div class="footer-coluna">
+
+      <h3>
+        Contato
+      </h3>
+
+      <ul class="footer-lista">
+
+        <li>
+
+          <span></span>
+
+          <a href="mailto:contato@stum.com">
+            contato@stum.com
+          </a>
+
+        </li>
+
+
+        <li>
+
+          <span></span>
+
+          <a href="#inicio">
+            Suporte STUM
+          </a>
+
+        </li>
+
+
+        <li>
+
+          <span></span>
+
+          <span>
+            Rio de Janeiro, Brasil
+          </span>
+
+        </li>
+
+      </ul>
+
+    </div>
+
+
+    <!-- FEEDBACK -->
+
+    <div class="footer-coluna footer-feedback">
+
+      <h3>
+        Envie seu feedback
+      </h3>
+
+      <p>
+        Sua opinião ajuda a melhorar a STUM.
+      </p>
+
+
+      <textarea
+        [(ngModel)]="feedback"
+        maxlength="500"
+        placeholder="Escreva seu feedback..."
+      ></textarea>
+
+
+      <div class="feedback-footer">
+
+        <span>
+          {{ feedback.length }}/500
+        </span>
+
+
+        <button
+          type="button"
+          (click)="enviarFeedback()"
+        >
+          Enviar
+        </button>
+
+      </div>
+
+
+      @if (mensagemSucesso()) {
+
+        <p class="feedback-sucesso">
+
+          {{ mensagemSucesso() }}
+
+        </p>
+
+      }
+
+    </div>
+
+
+  </div>
+
+
+  <!-- PARTE INFERIOR -->
+
+  <div class="footer-bottom">
+
+    <p>
+      © 2026 STUM — Todos os direitos reservados.
+    </p>
+
+
+    <div class="footer-links">
+
+      <a href="#inicio">
+        Início
+      </a>
+
+      <a href="#produtos">
+        Produtos
+      </a>
+
+    </div>
+
+  </div>
+
+</footer>

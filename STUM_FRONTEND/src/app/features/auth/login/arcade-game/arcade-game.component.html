@@ -1,0 +1,12 @@
+<section class="arcade-panel" aria-label="Mini game STUM Arcade Nexus">
+  <div class="arena-wrap" [class.shake]="lives > 0 && !victory && !gameOver">
+    <canvas #arenaCanvas class="arena-canvas" width="480" height="296" aria-label="Arena arcade"></canvas>
+  </div>
+
+  <div class="touch-controls" aria-label="Controles touch">
+    <button type="button" class="touch-btn up" (click)="setTouchDirection('up')" aria-label="Mover para cima">▲</button>
+    <button type="button" class="touch-btn left" (click)="setTouchDirection('left')" aria-label="Mover para esquerda">◀</button>
+    <button type="button" class="touch-btn down" (click)="setTouchDirection('down')" aria-label="Mover para baixo">▼</button>
+    <button type="button" class="touch-btn right" (click)="setTouchDirection('right')" aria-label="Mover para direita">▶</button>
+  </div>
+</section>

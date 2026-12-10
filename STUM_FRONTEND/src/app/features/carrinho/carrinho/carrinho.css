@@ -1,0 +1,529 @@
+/* =========================================================
+   STUM // CARRINHO
+   Visual baseado na tela de perfil
+   ========================================================= */
+
+:host {
+  display: block;
+}
+
+/* =========================================================
+   PÁGINA
+   ========================================================= */
+
+.carrinho-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+
+  padding: 70px 32px 80px;
+
+  background:
+    radial-gradient(
+      circle at top center,
+      rgba(255, 255, 255, 0.018),
+      transparent 35%
+    ),
+    linear-gradient(
+      180deg,
+      #090a0c 0%,
+      #08090b 100%
+    );
+
+  color: #f2f2f4;
+  font-family: Arial, Helvetica, sans-serif;
+
+  position: relative;
+}
+
+/* Textura discreta do fundo */
+.carrinho-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+
+  pointer-events: none;
+
+  opacity: 0.15;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px
+    );
+
+  background-size: 4px 4px;
+}
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.carrinho-header {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+
+  padding-bottom: 20px;
+
+  border-bottom: 1px solid #27292f;
+
+  position: relative;
+  z-index: 1;
+}
+
+.carrinho-header > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+
+  color: #a66cff;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.carrinho-header h1 {
+  margin: 0;
+
+  color: #f3f3f5;
+
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 9px 0 0;
+
+  color: #858890;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   INFORMAÇÕES DO CARRINHO
+   ========================================================= */
+
+.carrinho-info {
+  width: min(1180px, 100%);
+  margin: 16px auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 13px 16px;
+
+  box-sizing: border-box;
+
+  background: #101114;
+
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  position: relative;
+  z-index: 1;
+}
+
+.carrinho-info span {
+  color: #858890;
+
+  font-size: 10px;
+}
+
+.carrinho-info strong {
+  color: #a66cff;
+
+  font-size: 14px;
+}
+
+/* =========================================================
+   LAYOUT DO CARRINHO
+   ========================================================= */
+
+.cart-layout {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+
+  gap: 18px;
+
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================
+   LISTA DE ITENS
+   ========================================================= */
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/*
+   Os app-cart-item recebem este visual por fora.
+   O componente interno continua funcionando normalmente.
+*/
+
+.cart-items app-cart-item {
+  display: block;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.018),
+      rgba(255, 255, 255, 0.006)
+    ),
+    #101114;
+
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.015);
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cart-items app-cart-item:hover {
+  border-color: #363840;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.022),
+      rgba(255, 255, 255, 0.008)
+    ),
+    #111216;
+
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   RESUMO
+   ========================================================= */
+
+app-cart-summary {
+  display: block;
+
+  align-self: start;
+
+  position: sticky;
+  top: 20px;
+
+  padding: 20px;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.018),
+      rgba(255, 255, 255, 0.006)
+    ),
+    #101114;
+
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.018);
+}
+
+/* =========================================================
+   AÇÕES
+   ========================================================= */
+
+.acoes-carrinho {
+  width: min(1180px, 100%);
+  margin: 18px auto 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  position: relative;
+  z-index: 1;
+}
+
+.ghost-action,
+.primary-action {
+  min-height: 40px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  padding: 0 16px;
+
+  border-radius: 4px;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+
+  cursor: pointer;
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Limpar carrinho */
+
+.ghost-action {
+  border: 1px solid #2c2e34;
+
+  background: #0d0e11;
+  color: #858890;
+}
+
+.ghost-action:hover {
+  border-color: #41434b;
+
+  background: #131419;
+  color: #c1c2c8;
+}
+
+/* Checkout */
+
+.primary-action {
+  border: 1px solid #6940b6;
+
+  background: #171020;
+  color: #b77aff;
+}
+
+.primary-action span {
+  margin-left: 8px;
+
+  font-size: 13px;
+}
+
+.primary-action:hover {
+  border-color: #8a5bdb;
+
+  background: #21142f;
+  color: #d1a9ff;
+
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   CARRINHO VAZIO
+   ========================================================= */
+
+.cart-page__empty-state {
+  width: min(1180px, 100%);
+  margin: 18px auto 0;
+
+  position: relative;
+  z-index: 1;
+}
+
+.empty-cart {
+  min-height: 390px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  padding: 40px 20px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.018),
+      rgba(255, 255, 255, 0.006)
+    ),
+    #101114;
+
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  text-align: center;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+
+.empty-cart h2 {
+  margin: 0 0 8px;
+
+  color: #e9e9ed;
+
+  font-size: 17px;
+}
+
+.empty-cart p {
+  max-width: 400px;
+
+  margin: 0 0 20px;
+
+  color: #73767f;
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.empty-cart__cta {
+  min-height: 38px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 17px;
+
+  border: 1px solid #6940b6;
+  border-radius: 4px;
+
+  background: #171020;
+  color: #b77aff;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.empty-cart__cta:hover {
+  background: #21142f;
+  border-color: #8a5bdb;
+  color: #d1a9ff;
+
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 950px) {
+
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+
+  app-cart-summary {
+    position: static;
+  }
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .carrinho-page {
+    padding: 40px 15px 70px;
+  }
+
+  .carrinho-header h1 {
+    font-size: 28px;
+  }
+
+  .carrinho-info {
+    padding: 12px 13px;
+  }
+
+  .cart-layout {
+    gap: 14px;
+  }
+
+  .acoes-carrinho {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .ghost-action,
+  .primary-action {
+    width: 100%;
+  }
+
+  .empty-cart {
+    min-height: 330px;
+  }
+}
+
+/* =========================================================
+   CELULAR
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+  .carrinho-page {
+    padding: 30px 10px 60px;
+  }
+
+  .carrinho-header {
+    padding-bottom: 15px;
+  }
+
+  .carrinho-header h1 {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 10px;
+  }
+
+  .carrinho-info {
+    margin-top: 12px;
+    padding: 11px 12px;
+  }
+
+  .carrinho-info strong {
+    font-size: 13px;
+  }
+
+  app-cart-summary {
+    padding: 15px;
+  }
+
+  .empty-cart {
+    min-height: 300px;
+
+    padding: 30px 15px;
+  }
+
+  .empty-cart h2 {
+    font-size: 16px;
+  }
+}

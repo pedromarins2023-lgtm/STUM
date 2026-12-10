@@ -1,0 +1,253 @@
+:host {
+  display: block;
+}
+
+.specs-card {
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0.006)),
+    #101114;
+
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.015);
+
+  color: #e8e8eb;
+  padding: 18px;
+}
+
+
+/* =========================
+   CABEÇALHO
+========================= */
+
+.specs-header {
+  margin-bottom: 14px;
+}
+
+.specs-kicker {
+  margin: 0;
+
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+
+  color: #a66cff;
+}
+
+.specs-header h3 {
+  margin: 6px 0 0;
+
+  font-size: clamp(1rem, 1.2vw + 0.8rem, 1.35rem);
+  line-height: 1.25;
+
+  color: #eeeeef;
+}
+
+
+/* =========================
+   PLATAFORMAS
+========================= */
+
+.platform-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 16px;
+}
+
+.platform-badge {
+  border: 1px solid rgba(166, 108, 255, 0.3);
+  border-radius: 4px;
+
+  background: #17131d;
+
+  padding: 5px 10px;
+
+  font-size: 0.82rem;
+  font-weight: 700;
+
+  color: #c9a7ff;
+}
+
+
+/* =========================
+   ABAS
+========================= */
+
+.spec-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  margin-bottom: 14px;
+}
+
+.spec-tab {
+  border: 1px solid #303238;
+  border-radius: 4px;
+
+  background: #0d0e11;
+
+  color: #9a9ca3;
+
+  padding: 9px 10px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.spec-tab:hover,
+.spec-tab:focus-visible {
+  border-color: #5936a8;
+  background: #15111b;
+  color: #c9a7ff;
+
+  transform: translateY(-1px);
+}
+
+.spec-tab.is-active {
+  border-color: #6940b6;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(105, 64, 182, 0.22),
+      rgba(55, 32, 91, 0.18)
+    ),
+    #131116;
+
+  color: #c9a7ff;
+}
+
+
+/* =========================
+   PAINEL
+========================= */
+
+.tab-panel {
+  margin-top: 8px;
+}
+
+
+/* =========================
+   CARDS
+========================= */
+
+.console-grid,
+.pc-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.console-card,
+.pc-card {
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  background: #0d0e11;
+
+  padding: 12px;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.console-card:hover,
+.pc-card:hover {
+  border-color: #3d3549;
+  background: #111216;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================
+   TÍTULOS
+========================= */
+
+.console-card h4,
+.pc-card h4 {
+  margin: 0 0 8px;
+
+  font-size: 0.98rem;
+
+  color: #eeeeef;
+}
+
+
+/* =========================
+   CONSOLES
+========================= */
+
+.console-card p {
+  margin: 0;
+
+  color: #9b9da4;
+
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.console-card p + p {
+  margin-top: 4px;
+}
+
+
+/* =========================
+   PC
+========================= */
+
+.pc-meta {
+  margin: 0 0 8px;
+
+  color: #a66cff;
+
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.pc-card ul {
+  margin: 0;
+  padding-left: 18px;
+
+  display: grid;
+  gap: 5px;
+}
+
+.pc-card li {
+  color: #a5a6ad;
+
+  font-size: 0.88rem;
+}
+
+.pc-card li strong {
+  color: #d0d0d4;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 560px) {
+  .specs-card {
+    padding: 14px;
+  }
+
+  .spec-tabs {
+    grid-template-columns: 1fr;
+  }
+}

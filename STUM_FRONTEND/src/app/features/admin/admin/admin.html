@@ -1,0 +1,447 @@
+
+<main class="admin-page">
+<app-header></app-header>
+<header class="admin-header"></header>
+
+
+  <!-- =====================================================
+       CABEÇALHO
+  ====================================================== -->
+
+  <header class="admin-header">
+
+    <div class="admin-header-left">
+
+    
+
+      <div>
+
+        <p class="admin-eyebrow">
+          STUM // ADMINISTRAÇÃO
+        </p>
+
+        <h1>
+          Painel administrativo
+        </h1>
+
+        <p class="admin-subtitle">
+          Gerencie os jogos e acompanhe os dados da plataforma.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <a
+      routerLink="/produtos"
+      class="btn-voltar">
+
+      ← Voltar para loja
+
+    </a>
+
+  </header>
+
+
+
+  <!-- =====================================================
+       ESTATÍSTICAS
+  ====================================================== -->
+
+  <section class="stats-grid">
+
+
+    <!-- JOGOS -->
+
+    <article class="stat-card">
+
+   
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Jogos cadastrados
+        </span>
+
+        <strong>
+          {{ quantidadeJogos() }}
+        </strong>
+
+        <small>
+          títulos disponíveis
+        </small>
+
+      </div>
+
+    </article>
+
+
+
+    <!-- USUÁRIOS -->
+
+    <article class="stat-card">
+
+      
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Usuários
+        </span>
+
+        <strong>
+          {{ quantidadeUsuarios() }}
+        </strong>
+
+        <small>
+          usuários registrados
+        </small>
+
+      </div>
+
+    </article>
+
+
+
+    <!-- PREÇO MÉDIO -->
+
+    <article class="stat-card">
+
+      
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Preço médio
+        </span>
+
+        <strong>
+          {{ formatarPreco(precoMedio()) }}
+        </strong>
+
+        <small>
+          valor médio dos jogos
+        </small>
+
+      </div>
+
+    </article>
+
+
+
+    <!-- ADMIN -->
+
+    <article class="stat-card admin-stat">
+
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          Acesso
+        </span>
+
+        <strong>
+         Admin
+        </strong>
+
+        <small>
+          {{ authSession.userEmail() }}
+        </small>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+
+  <!-- =====================================================
+       MENSAGEM
+  ====================================================== -->
+
+  @if (mensagem()) {
+
+    <div
+      class="mensagem"
+      [class.sucesso]="tipoMensagem() === 'sucesso'"
+      [class.erro]="tipoMensagem() === 'erro'">
+
+      <span>
+        {{ mensagem() }}
+      </span>
+
+      <button
+        type="button"
+        (click)="limparMensagem()">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       ÁREA DE GERENCIAMENTO
+  ====================================================== -->
+
+  <section class="gerenciamento">
+
+
+    <!-- CABEÇALHO DA ÁREA -->
+
+    <div class="gerenciamento-header">
+
+      <div>
+
+        <p class="section-eyebrow">
+          CATÁLOGO
+        </p>
+
+        <h2>
+          Gerenciar jogos
+        </h2>
+
+        <p>
+          Altere o preço dos jogos disponíveis na loja.
+        </p>
+
+      </div>
+
+
+      <!-- BUSCA -->
+
+      <div class="busca-container">
+
+        <span class="busca-icon">
+          
+        </span>
+
+        <input
+          type="text"
+          placeholder="Buscar jogo..."
+          [value]="busca()"
+          (input)="atualizarBusca($event)"
+        />
+
+        @if (busca()) {
+
+          <button
+            type="button"
+            class="limpar-busca"
+            (click)="limparBusca()">
+
+            ×
+
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ===================================================
+         LISTA DE JOGOS
+    ==================================================== -->
+
+    <div class="jogos-lista">
+
+      @for (
+        produto of produtosFiltrados();
+        track produto.nome
+      ) {
+
+        <article class="jogo-card">
+
+
+          <!-- IMAGEM -->
+
+          <div class="jogo-imagem">
+
+            <img
+              [src]="produto.imagem"
+              [alt]="produto.nome"
+            />
+
+          </div>
+
+
+
+          <!-- INFORMAÇÕES -->
+
+          <div class="jogo-info">
+
+            <span class="jogo-categoria">
+              JOGO
+            </span>
+
+            <h3>
+              {{ produto.nome }}
+            </h3>
+
+            <p>
+              {{ produto.descricao }}
+            </p>
+
+          </div>
+
+
+
+          <!-- PREÇO -->
+
+          <div class="jogo-preco">
+
+            @if (
+              jogoEditando() === produto.nome
+            ) {
+
+
+              <!-- MODO EDIÇÃO -->
+
+              <div class="edicao-preco">
+
+                <label>
+                  Novo preço
+                </label>
+
+                <div class="input-preco">
+
+                  <span>
+                    R$
+                  </span>
+
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [value]="novoPreco()"
+                    (input)="atualizarPreco($event)"
+                  />
+
+                </div>
+
+
+                <div class="acoes-edicao">
+
+                  <button
+                    type="button"
+                    class="btn-cancelar"
+                    (click)="cancelarEdicao()">
+
+                    Cancelar
+
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-salvar"
+                    (click)="salvarPreco(produto)">
+
+                    ✓ Salvar
+
+                  </button>
+
+                </div>
+
+              </div>
+
+
+            } @else {
+
+
+              <!-- MODO NORMAL -->
+
+              <span class="preco-label">
+                PREÇO
+              </span>
+
+              <strong class="preco">
+
+                {{ formatarPreco(produto.preco) }}
+
+              </strong>
+
+
+              <button
+                type="button"
+                class="btn-editar"
+                (click)="editarPreco(produto)">
+
+                ✏ Alterar preço
+
+              </button>
+
+            }
+
+          </div>
+
+        </article>
+
+      }
+
+
+      <!-- =================================================
+           NENHUM RESULTADO
+      ================================================== -->
+
+      @if (produtosFiltrados().length === 0) {
+
+        <div class="sem-resultados">
+
+          <div>
+            
+          </div>
+
+          <h3>
+            Nenhum jogo encontrado
+          </h3>
+
+          <p>
+            Tente pesquisar por outro nome.
+          </p>
+
+          <button
+            type="button"
+            (click)="limparBusca()">
+
+            Limpar busca
+
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  </section>
+
+
+
+  <!-- =====================================================
+       RODAPÉ
+  ====================================================== -->
+
+  <footer class="admin-footer">
+
+    <span>
+      STUM ADMIN
+    </span>
+
+    <span>
+      Área restrita para administradores
+    </span>
+
+  </footer>
+
+</main>
+
+<app-footer style= "display: block; margin-top: -70px;"></app-footer>

@@ -1,0 +1,442 @@
+/* =========================================================
+   STUM // RESUMO DO CARRINHO
+   Visual baseado no Perfil / Checkout
+   ========================================================= */
+
+.summary-card {
+  position: sticky;
+  top: 110px;
+
+  display: grid;
+  gap: 16px;
+
+  padding: 20px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.018),
+      rgba(255, 255, 255, 0.006)
+    ),
+    #101114;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.015);
+}
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid #27292f;
+}
+
+.summary-kicker {
+  margin: 0;
+
+  color: #a66cff;
+
+  font-size: 9px;
+  letter-spacing: 1.1px;
+
+  text-transform: uppercase;
+
+  font-weight: 700;
+}
+
+.secure-badge {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #777a83;
+
+  font-size: 9px;
+}
+
+/* =========================================================
+   LINHAS DO RESUMO
+   ========================================================= */
+
+.summary-lines {
+  display: grid;
+  gap: 10px;
+}
+
+.summary-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  color: #777a83;
+
+  font-size: 10px;
+}
+
+.summary-line strong {
+  color: #c8c9ce;
+
+  font-size: 11px;
+}
+
+.summary-line--total {
+  margin-top: 7px;
+
+  padding-top: 13px;
+
+  border-top: 1px solid #292b31;
+
+  color: #e7e7ea;
+
+  font-size: 12px;
+}
+
+.summary-line--total strong {
+  color: #a66cff;
+}
+
+.summary-line--discount strong {
+  color: #75c99c;
+}
+
+.total-number {
+  color: #a66cff;
+
+  font-size: 16px;
+
+  font-weight: 800;
+
+  letter-spacing: -0.02em;
+}
+
+/* =========================================================
+   CUPOM
+   ========================================================= */
+
+.coupon-box {
+  display: grid;
+
+  gap: 8px;
+
+  padding-top: 2px;
+}
+
+.coupon-label {
+  color: #777a83;
+
+  font-size: 9px;
+
+  letter-spacing: 0.9px;
+
+  text-transform: uppercase;
+}
+
+.coupon-row {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+.coupon-row input {
+  flex: 1;
+
+  min-width: 0;
+
+  height: 39px;
+
+  box-sizing: border-box;
+
+  padding: 0 11px;
+
+  border: 1px solid #2b2d33;
+  border-radius: 4px;
+
+  outline: none;
+
+  background: #0b0c0f;
+
+  color: #eeeeef;
+
+  font-family: inherit;
+
+  font-size: 10px;
+
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.coupon-row input::placeholder {
+  color: #555861;
+}
+
+.coupon-row input:focus {
+  border-color: #7044c7;
+
+  background: #0e0f12;
+
+  box-shadow:
+    0 0 0 2px rgba(112, 68, 199, 0.09);
+}
+
+.coupon-row button {
+  height: 39px;
+
+  padding: 0 13px;
+
+  border: 1px solid #5d3a98;
+  border-radius: 4px;
+
+  background: #171020;
+
+  color: #a96cff;
+
+  font-family: inherit;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.coupon-row button:hover {
+  transform: translateY(-1px);
+
+  border-color: #8053cb;
+
+  background: #21142f;
+
+  color: #c49aff;
+}
+
+.coupon-error {
+  margin: 0;
+
+  color: #d97979;
+
+  font-size: 9px;
+
+  line-height: 1.4;
+}
+
+/* =========================================================
+   FORMAS DE PAGAMENTO
+   ========================================================= */
+
+.payment-strip {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  padding-top: 2px;
+}
+
+.payment-strip span {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-width: 55px;
+
+  padding: 6px 9px;
+
+  border-radius: 3px;
+
+  border: 1px solid #2c2e34;
+
+  background: #0c0d10;
+
+  color: #777a83;
+
+  font-size: 8px;
+
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background 180ms ease;
+}
+
+.payment-strip span:hover {
+  border-color: #4b3a62;
+
+  background: #121017;
+
+  color: #a68bc9;
+}
+
+/* =========================================================
+   FRETE
+   ========================================================= */
+
+.frete-bar {
+  padding: 10px 11px;
+
+  border-radius: 4px;
+
+  background: #0c1210;
+
+  border: 1px solid #263a31;
+
+  color: #91c8ac;
+
+  font-size: 9px;
+
+  line-height: 1.4;
+}
+
+/* =========================================================
+   BOTÃO CHECKOUT
+   ========================================================= */
+
+.checkout-button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 44px;
+
+  padding: 0 15px;
+
+  border: 1px solid #6940b6;
+
+  border-radius: 4px;
+
+  background: #171020;
+
+  color: #b77aff;
+
+  font-family: inherit;
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.5px;
+
+  text-transform: uppercase;
+
+  box-shadow: none;
+
+  cursor: pointer;
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.checkout-button:hover {
+  transform: translateY(-1px);
+
+  border-color: #8a5bdb;
+
+  background: #21142f;
+
+  color: #d1a9ff;
+
+  box-shadow: none;
+}
+
+.checkout-button:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 820px) {
+
+  .summary-card {
+    position: static;
+
+    top: auto;
+  }
+}
+
+@media (max-width: 560px) {
+
+  .summary-card {
+    padding: 16px;
+
+    gap: 14px;
+
+    border-radius: 4px;
+  }
+
+  .summary-header {
+    padding-bottom: 12px;
+  }
+
+  .summary-kicker {
+    font-size: 8px;
+  }
+
+  .secure-badge {
+    font-size: 8px;
+  }
+
+  .summary-line {
+    font-size: 9px;
+  }
+
+  .summary-line strong {
+    font-size: 10px;
+  }
+
+  .total-number {
+    font-size: 15px;
+  }
+
+  .coupon-row {
+    gap: 6px;
+  }
+
+  .coupon-row input {
+    height: 38px;
+  }
+
+  .coupon-row button {
+    height: 38px;
+
+    padding: 0 11px;
+  }
+
+  .checkout-button {
+    min-height: 43px;
+  }
+}

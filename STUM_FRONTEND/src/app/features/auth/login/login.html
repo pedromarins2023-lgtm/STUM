@@ -1,0 +1,95 @@
+<main class="login-shell">
+  <div class="starfield" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="STUM — página inicial">
+     
+    </a>
+  </header>
+
+  <section class="login-layout" aria-labelledby="hero-title">
+    <div class="arcade-side">
+      <div class="ready-panel">
+        <h1 id="hero-title">
+          <span class="title-main"></span>
+          <em class="title-ready"></em>
+        </h1>
+
+        
+
+        <div class="arcade-status-grid">
+          <app-arcade-game></app-arcade-game>
+        </div>
+      </div>
+    </div>
+
+    <section class="auth-card" aria-labelledby="login-title">
+      <div class="card-heading">
+        <h2 id="login-title">ENTRE NA <span class="title-stum">STUM</span></h2>
+        <p>Use seu e-mail e senha para continuar sua jornada.</p>
+      </div>
+
+      <form (ngSubmit)="entrar()" #loginForm="ngForm" novalidate>
+        <div class="field-group">
+          <label for="email">E-MAIL</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">@</span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="email"
+              required
+              autocomplete="email"
+              placeholder="seu@email.com"
+              [attr.aria-invalid]="loginForm.submitted && !email ? 'true' : null"
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="senha">SENHA</label>
+          <div class="input-wrap password-wrap">
+            <span class="input-icon" aria-hidden="true">⌑</span>
+            <input
+              id="senha"
+              name="senha"
+              [type]="mostrarSenha ? 'text' : 'password'"
+              [(ngModel)]="senha"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••••••"
+              [attr.aria-invalid]="loginForm.submitted && !senha ? 'true' : null"
+            />
+            <button class="show-password" type="button" (click)="alternarSenha()" [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Exibir senha'">
+              {{ mostrarSenha ? 'Ocultar' : 'Exibir' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="remember-option">
+            <input type="checkbox" name="lembrarDeMim" [(ngModel)]="lembrarDeMim" />
+            <span class="custom-check" aria-hidden="true">✓</span>
+            <span>Lembrar de mim</span>
+          </label>
+          <button class="forgot-link" type="button" (click)="mensagem.set('Solicitação de recuperação enviada.'); mensagemTipo.set('sucesso')">
+            Esqueci minha senha
+          </button>
+        </div>
+
+        <button class="submit-button" type="submit" [disabled]="carregando()">
+          <span>{{ carregando() ? 'CONECTANDO...' : 'ENTRAR' }}</span>
+          <span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <p *ngIf="mensagem()" class="form-message" [class.error]="mensagemTipo() === 'erro'" [class.success]="mensagemTipo() === 'sucesso'" role="status">
+          {{ mensagem() }}
+        </p>
+      </form>
+
+      <p class="create-account">Ainda não tem uma conta? <button type="button" (click)="criarConta()">Criar conta</button></p>
+    </section>
+  </section>
+</main>

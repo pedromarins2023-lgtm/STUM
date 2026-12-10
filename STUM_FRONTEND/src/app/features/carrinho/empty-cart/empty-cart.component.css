@@ -1,0 +1,187 @@
+/* =========================================================
+   STUM // CARRINHO VAZIO
+   Visual baseado no Perfil / Checkout
+   ========================================================= */
+
+.empty-cart {
+  display: grid;
+  justify-items: center;
+
+  gap: 12px;
+
+  padding: 45px 22px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #292b31;
+  border-radius: 4px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.018),
+      rgba(255, 255, 255, 0.006)
+    ),
+    #101114;
+
+  text-align: center;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.015);
+}
+
+/* =========================================================
+   ÍCONE
+   ========================================================= */
+
+.empty-cart__icon {
+  display: grid;
+  place-items: center;
+
+  width: 58px;
+  height: 58px;
+
+  border-radius: 4px;
+
+  border: 1px solid #5936a8;
+
+  background: #17111f;
+
+  color: #a66cff;
+
+  font-size: 20px;
+
+  box-shadow: none;
+
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    transform 200ms ease;
+}
+
+.empty-cart:hover .empty-cart__icon {
+  border-color: #7545c9;
+
+  background: #1b1425;
+
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   TÍTULO
+   ========================================================= */
+
+.empty-cart h2 {
+  margin: 3px 0 0;
+
+  color: #eeeeef;
+
+  font-size: clamp(17px, 3vw, 21px);
+
+  font-weight: 700;
+
+  letter-spacing: -0.02em;
+}
+
+/* =========================================================
+   DESCRIÇÃO
+   ========================================================= */
+
+.empty-cart p {
+  max-width: 430px;
+
+  margin: 0;
+
+  color: #777a83;
+
+  font-size: 10px;
+
+  line-height: 1.6;
+}
+
+/* =========================================================
+   BOTÃO EXPLORAR
+   ========================================================= */
+
+.empty-cart__cta {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 39px;
+
+  margin-top: 5px;
+
+  padding: 0 17px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #6940b6;
+  border-radius: 4px;
+
+  background: #171020;
+
+  color: #b77aff;
+
+  text-decoration: none;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  box-shadow: none;
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.empty-cart__cta:hover {
+  transform: translateY(-1px);
+
+  border-color: #8a5bdb;
+
+  background: #21142f;
+
+  color: #d1a9ff;
+
+  box-shadow: none;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 560px) {
+
+  .empty-cart {
+    padding: 38px 18px;
+
+    gap: 11px;
+
+    border-radius: 4px;
+  }
+
+  .empty-cart__icon {
+    width: 54px;
+    height: 54px;
+
+    font-size: 18px;
+  }
+
+  .empty-cart h2 {
+    font-size: 17px;
+  }
+
+  .empty-cart p {
+    font-size: 10px;
+  }
+
+  .empty-cart__cta {
+    width: 100%;
+    max-width: 190px;
+  }
+}

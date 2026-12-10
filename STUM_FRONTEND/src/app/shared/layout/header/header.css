@@ -1,0 +1,462 @@
+/* =========================================================
+   CABEÇALHO
+========================================================= */
+
+mat-toolbar {
+  position: fixed;
+  top: 8px;
+  left: 1.5%;
+  right: 1.5%;
+
+  width: auto;
+  height: 58px;
+
+  padding: 0 22px;
+
+  display: flex;
+  align-items: center;
+
+  background: #292929 !important;
+
+  border: 2px solid #11111100;
+  border-radius: 0 0 28px 28px;
+
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0);
+
+  z-index: 1000;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   EFEITO DIAGONAL AZUL DA LOGO
+========================================================= */
+
+mat-toolbar::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 38%;
+  height: 100%;
+
+  background: #322355;
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    78% 100%,
+    0 100%
+  );
+
+  z-index: -1;
+}
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.brand {
+  display: flex;
+  align-items: center;
+
+  height: 100%;
+
+  text-decoration: none;
+
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  width: 105px;
+  max-height: 45px;
+
+  object-fit: contain;
+
+  display: block;
+}
+
+
+/* =========================================================
+   ESPAÇO FLEXÍVEL
+========================================================= */
+
+.flex-spacer {
+  flex: 1;
+}
+
+
+/* =========================================================
+   NAVEGAÇÃO
+========================================================= */
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+
+  height: 100%;
+}
+
+
+/* =========================================================
+   BOTÕES DA NAVEGAÇÃO
+========================================================= */
+
+.header-nav button,
+.header-nav a {
+  position: relative;
+
+  color: #ffffff;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+
+  text-decoration: none;
+
+  background: transparent;
+
+  border: none;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+/* =========================================================
+   EFEITO HOVER
+========================================================= */
+
+.header-nav button:hover,
+.header-nav a:hover {
+  color: #585175;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   LINK ATIVO
+========================================================= */
+
+.header-nav .ativo {
+  color: #ffffff;
+}
+
+.header-nav .ativo::after {
+  content: "";
+
+  position: absolute;
+
+  left: 15%;
+  right: 15%;
+  bottom: 4px;
+
+  height: 2px;
+  background: #ffffff;
+
+  border-radius: 2px;
+}
+
+
+/* =========================================================
+   ADMIN
+========================================================= */
+
+.admin-link {
+  color: #dce7f8 !important;
+}
+
+
+/* =========================================================
+   BOTÃO SAIR
+========================================================= */
+
+.botao-voltar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 75px;
+  height: 32px;
+
+  padding: 0 14px;
+
+  border: 2px solid #ffffff !important;
+  border-radius: 15px;
+
+  box-sizing: border-box;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease !important;
+}
+
+.botao-voltar:hover {
+  background: #ffffff !important;
+  color: #222222 !important;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   USUÁRIO LOGADO
+========================================================= */
+
+.usuario-logado {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-right: 18px;
+}
+
+.usuario-icone {
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  object-fit: cover;
+
+  border: 2px solid #ffffff;
+}
+
+.usuario-info {
+  display: flex;
+  align-items: center;
+}
+
+.usuario-email {
+  color: #ffffff;
+
+  font-size: 12px;
+
+  max-width: 130px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   MENU MOBILE
+========================================================= */
+
+.menu-toggle {
+  display: none;
+
+  color: #ffffff !important;
+
+  border: 1px solid #ffffff !important;
+  border-radius: 18px;
+
+  padding: 0 15px;
+}
+
+
+/* =========================================================
+   BOTÃO VOLTAR AO TOPO
+========================================================= */
+.botao-topo {
+  position: fixed;
+
+  right: 90px; /* antes era 25px */
+  bottom: 25px;
+
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #322355;
+  color: #ffffff;
+
+  font-size: 20px;
+
+  cursor: pointer;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translateY(15px);
+
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease,
+    transform 0.3s ease;
+
+  z-index: 999;
+}
+
+.botao-topo.visivel {
+  opacity: 1;
+  visibility: visible;
+
+  transform: translateY(0);
+}
+
+.botao-topo:hover {
+  background: #111111;
+}
+
+
+/* =========================================================
+   HEADER ESCONDIDO
+========================================================= */
+
+mat-toolbar.escondido {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+mat-toolbar {
+  position: fixed;
+  top: 8px;
+  left: 1.5%;
+  right: 1.5%;
+
+  width: auto;
+  height: 58px;
+
+  padding: 0 22px;
+
+  display: flex;
+  align-items: center;
+
+  background: #292929 !important;
+
+  border: 2px solid #111;
+  border-radius: 0 0 28px 28px;
+
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.35);
+
+  z-index: 1000;
+
+  overflow: visible;
+
+  /* 👇 ADICIONE ISSO */
+  transform: translateY(0);
+  opacity: 1;
+
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 800px) {
+
+  mat-toolbar {
+    left: 10px;
+    right: 10px;
+
+    height: 55px;
+
+    padding: 0 15px;
+  }
+
+  mat-toolbar::before {
+    width: 55%;
+  }
+
+  .brand-logo {
+    width: 90px;
+  }
+
+  .usuario-logado {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .header-nav {
+    position: absolute;
+
+    top: 63px;
+    right: 0;
+
+    width: 220px;
+
+    height: auto;
+
+    padding: 15px;
+
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 8px;
+
+    background: #292929;
+
+    border: 2px solid #111;
+    border-radius: 15px;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+  }
+
+  .header-nav.aberto {
+    display: flex;
+  }
+
+  .header-nav button,
+  .header-nav a {
+    width: 100%;
+    min-height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-nav .ativo::after {
+    display: none;
+  }
+
+  .botao-voltar {
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   TELAS MUITO PEQUENAS
+========================================================= */
+
+@media (max-width: 400px) {
+
+  mat-toolbar {
+    left: 6px;
+    right: 6px;
+  }
+
+  .brand-logo {
+    width: 78px;
+  }
+
+  .menu-toggle {
+    font-size: 12px;
+  }
+}
