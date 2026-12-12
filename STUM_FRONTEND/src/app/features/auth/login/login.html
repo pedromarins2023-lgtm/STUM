@@ -16,8 +16,6 @@
           <em class="title-ready"></em>
         </h1>
 
-        
-
         <div class="arcade-status-grid">
           <app-arcade-game></app-arcade-game>
         </div>
@@ -26,11 +24,27 @@
 
     <section class="auth-card" aria-labelledby="login-title">
       <div class="card-heading">
-        <h2 id="login-title">ENTRE NA <span class="title-stum">STUM</span></h2>
-        <p>Use seu e-mail e senha para continuar sua jornada.</p>
+        <h2 id="login-title">{{ modoCadastro() ? 'CRIE SUA CONTA NA' : 'ENTRE NA' }} <span class="title-stum">STUM</span></h2>
+        <p>{{ modoCadastro() ? 'Preencha os dados abaixo para começar sua jornada.' : 'Use seu e-mail e senha para continuar sua jornada.' }}</p>
       </div>
 
-      <form (ngSubmit)="entrar()" #loginForm="ngForm" novalidate>
+      <form (ngSubmit)="enviar()" #loginForm="ngForm" novalidate>
+        <div class="field-group" *ngIf="modoCadastro()">
+          <label for="nome">NOME</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">☺</span>
+            <input
+              id="nome"
+              name="nome"
+              type="text"
+              [(ngModel)]="nome"
+              autocomplete="name"
+              placeholder="Seu nome"
+              maxlength="80"
+            />
+          </div>
+        </div>
+
         <div class="field-group">
           <label for="email">E-MAIL</label>
           <div class="input-wrap">
@@ -58,7 +72,7 @@
               [type]="mostrarSenha ? 'text' : 'password'"
               [(ngModel)]="senha"
               required
-              autocomplete="current-password"
+              [attr.autocomplete]="modoCadastro() ? 'new-password' : 'current-password'"
               placeholder="••••••••••••"
               [attr.aria-invalid]="loginForm.submitted && !senha ? 'true' : null"
             />
@@ -68,7 +82,7 @@
           </div>
         </div>
 
-        <div class="form-options">
+        <div class="form-options" *ngIf="!modoCadastro()">
           <label class="remember-option">
             <input type="checkbox" name="lembrarDeMim" [(ngModel)]="lembrarDeMim" />
             <span class="custom-check" aria-hidden="true">✓</span>
@@ -80,7 +94,7 @@
         </div>
 
         <button class="submit-button" type="submit" [disabled]="carregando()">
-          <span>{{ carregando() ? 'CONECTANDO...' : 'ENTRAR' }}</span>
+          <span>{{ carregando() ? (modoCadastro() ? 'CRIANDO...' : 'CONECTANDO...') : (modoCadastro() ? 'CRIAR CONTA' : 'ENTRAR') }}</span>
           <span class="button-arrow" aria-hidden="true">→</span>
         </button>
 
@@ -89,7 +103,10 @@
         </p>
       </form>
 
-      <p class="create-account">Ainda não tem uma conta? <button type="button" (click)="criarConta()">Criar conta</button></p>
+      <p class="create-account">
+        {{ modoCadastro() ? 'Já tem uma conta?' : 'Ainda não tem uma conta?' }}
+        <button type="button" (click)="alternarModo()">{{ modoCadastro() ? 'Entrar' : 'Criar conta' }}</button>
+      </p>
     </section>
   </section>
 </main>

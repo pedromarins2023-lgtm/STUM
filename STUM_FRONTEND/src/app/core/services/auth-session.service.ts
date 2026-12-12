@@ -1,8 +1,11 @@
+import { HttpClient } from '@angular/common/http';
 import {
   Injectable,
   computed,
+  inject,
   signal
 } from '@angular/core';
+import { Observable, map, switchMap } from 'rxjs';
 
 
 // =========================================================
@@ -44,93 +47,17 @@ export interface AuthSession {
 // CONFIGURAÇÕES
 // =========================================================
 
+const API_URL =
+  'http://localhost:3000';
+
 const SESSION_STORAGE_KEY =
   'stum.auth.session';
 
 const FOTO_PERFIL_STORAGE_KEY =
   'stum.foto.perfil';
 
-const SESSION_DURATION_MS =
-  30 * 60 * 1000;
-
-
-// =========================================================
-// CREDENCIAIS DO ADMINISTRADOR
-// =========================================================
-
-const ADMIN_EMAIL =
-  'admin@stum.com';
-
-const ADMIN_PASSWORD =
-  '12345678';
-
-
-// =========================================================
-// USUÁRIOS DE DEMONSTRAÇÃO
-// =========================================================
-
-interface DemoAccount {
-
-  id: string;
-
-  nome: string;
-
-  email: string;
-
-  senha: string;
-
-}
-
-
-// =========================================================
-// CONTAS DO STUM
-// =========================================================
-
-const DEMO_ACCOUNTS: DemoAccount[] = [
-
-  {
-    id: 'usuario-pedro',
-    nome: 'Pedro',
-    email: 'pedro@stum.com',
-    senha: '12345678'
-  },
-
-  {
-    id: 'usuario-bruno',
-    nome: 'Bruno',
-    email: 'bruno@stum.com',
-    senha: '12345678'
-  },
-
-  {
-    id: 'usuario-juan',
-    nome: 'Juan',
-    email: 'juan@stum.com',
-    senha: '12345678'
-  },
-
-  {
-    id: 'usuario-carlos',
-    nome: 'Carlos',
-    email: 'carlos@stum.com',
-    senha: '12345678'
-  },
-
-  {
-    id: 'usuario-malcolm',
-    nome: 'Malcolm',
-    email: 'malcolm@stum.com',
-    senha: '12345678'
-  },
-
-  {
-    id: 'usuario-ian',
-    nome: 'Ian',
-    email: 'ian@stum.com',
-    senha: '12345678'
-  }
-
-];
+const FOTO_PADRAO =
+  'assets/perfil/admin.jpg';
 
 
 // =========================================================
@@ -141,6 +68,9 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
   providedIn: 'root',
 })
 export class AuthSessionService {
+
+  private readonly http =
+    inject(HttpClient);
 
 
   // =======================================================
@@ -158,11 +88,7 @@ export class AuthSessionService {
   // =======================================================
 
   readonly session =
-    computed(() => {
-
-      return this.sessionState();
-
-    });
+    computed(() => this.sessionState());
 
 
   // =======================================================
@@ -170,14 +96,7 @@ export class AuthSessionService {
   // =======================================================
 
   readonly user =
-    computed(() => {
-
-      return (
-        this.sessionState()?.user
-        ?? null
-      );
-
-    });
+    computed(() => this.sessionState()?.user ?? null);
 
 
   // =======================================================
@@ -185,14 +104,7 @@ export class AuthSessionService {
   // =======================================================
 
   readonly userName =
-    computed(() => {
-
-      return (
-        this.sessionState()?.user.nome
-        ?? null
-      );
-
-    });
+    computed(() => this.sessionState()?.user.nome ?? null);
 
 
   // =======================================================
@@ -200,14 +112,7 @@ export class AuthSessionService {
   // =======================================================
 
   readonly userEmail =
-    computed(() => {
-
-      return (
-        this.sessionState()?.user.email
-        ?? null
-      );
-
-    });
+    computed(() => this.sessionState()?.user.email ?? null);
 
 
   // =======================================================
@@ -215,14 +120,7 @@ export class AuthSessionService {
   // =======================================================
 
   readonly userType =
-    computed(() => {
-
-      return (
-        this.sessionState()?.user.tipo
-        ?? null
-      );
-
-    });
+    computed(() => this.sessionState()?.user.tipo ?? null);
 
 
   // =======================================================
@@ -230,14 +128,7 @@ export class AuthSessionService {
   // =======================================================
 
   readonly fotoPerfil =
-    computed(() => {
-
-      return (
-        this.sessionState()?.user.fotoPerfil
-        ?? null
-      );
-
-    });
+    computed(() => this.sessionState()?.user.fotoPerfil ?? null);
 
 
   // =======================================================
@@ -256,18 +147,7 @@ export class AuthSessionService {
 
       }
 
-      if (
-        session.expiresAt <=
-        Date.now()
-      ) {
-
-        this.clearSession();
-
-        return false;
-
-      }
-
-      return true;
+      return session.expiresAt > Date.now();
 
     });
 
@@ -277,82 +157,25 @@ export class AuthSessionService {
   // =======================================================
 
   readonly isAdmin =
-    computed(() => {
-
-      return (
-        this.sessionState()
-          ?.user.tipo === 'admin'
-      );
-
-    });
+    computed(() => this.sessionState()?.user.tipo === 'admin');
 
 
   // =========================================================
-  // FOTO PADRÃO DE CADA CONTA
-  // =========================================================
-
-  private getFotoPadrao(
-    usuarioId: string
-  ): string {
-
-    const fotos: Record<string, string> = {
-
-      'usuario-pedro':
-        'pedro.jpg',
-
-      'usuario-bruno':
-        'bruno.jpg',
-
-      'usuario-juan':
-        'juan.jpg',
-
-      'usuario-carlos':
-        'carlos.jpg',
-
-      'usuario-malcolm':
-        'malcolm.jpg',
-
-      'usuario-ian':
-        'ian.jpg',
-
-      'admin-user':
-        'adm.jpg'
-
-    };
-
-
-    return (
-      fotos[usuarioId]
-      ?? 'assets/perfil/admin.jpg'
-    );
-
-  }
-
-
-  // =========================================================
-  // FOTO PERSONALIZADA SALVA NO COMPUTADOR
+  // FOTO PERSONALIZADA SALVA NESTE COMPUTADOR
   // =========================================================
 
   private getFotoPersonalizada(
     usuarioId: string
   ): string | null {
 
-    if (
-      typeof localStorage ===
-      'undefined'
-    ) {
+    if (typeof localStorage === 'undefined') {
 
       return null;
 
     }
 
-
-    const chave =
-      `${FOTO_PERFIL_STORAGE_KEY}_${usuarioId}`;
-
-
     return localStorage.getItem(
-      chave
+      `${FOTO_PERFIL_STORAGE_KEY}_${usuarioId}`
     );
 
   }
@@ -363,199 +186,78 @@ export class AuthSessionService {
   // =========================================================
 
   private getFotoDaConta(
-    usuarioId: string
+    user: AuthUser
   ): string {
 
-    const fotoPersonalizada =
-      this.getFotoPersonalizada(
-        usuarioId
-      );
-
-
-    if (fotoPersonalizada) {
-
-      return fotoPersonalizada;
-
-    }
-
-
-    return this.getFotoPadrao(
-      usuarioId
+    return (
+      this.getFotoPersonalizada(user.id)
+      ?? user.fotoPerfil
+      ?? FOTO_PADRAO
     );
 
   }
 
 
   // =========================================================
-  // LOGIN
+  // LOGIN (API NESTJS)
   // =========================================================
 
-  loginDemo(
+  login(
     email: string,
     senha: string
-  ): boolean {
+  ): Observable<void> {
 
-    const normalizedEmail =
-      email
-        .trim()
-        .toLowerCase();
+    return this.http
+      .post<AuthSession>(
+        `${API_URL}/auth/login`,
+        { email, senha }
+      )
+      .pipe(
+        map((resposta) => {
 
+          const session: AuthSession = {
 
-    // =====================================================
-    // LOGIN DO ADMINISTRADOR
-    // =====================================================
+            ...resposta,
 
-    if (
-      normalizedEmail ===
-      ADMIN_EMAIL
-    ) {
+            user: {
 
-      if (
-        senha !==
-        ADMIN_PASSWORD
-      ) {
+              ...resposta.user,
 
-        return false;
+              fotoPerfil:
+                this.getFotoDaConta(resposta.user),
 
-      }
+            },
 
+          };
 
-      const id =
-        'admin-user';
+          this.sessionState.set(session);
 
+          this.persistSession(session);
 
-      const session: AuthSession = {
-
-        user: {
-
-          id:
-            id,
-
-          nome:
-            'Administrador',
-
-          email:
-            ADMIN_EMAIL,
-
-          tipo:
-            'admin',
-
-          fotoPerfil:
-            this.getFotoDaConta(id),
-
-        },
-
-        accessToken:
-          null,
-
-        expiresAt:
-          Date.now() +
-          SESSION_DURATION_MS,
-
-      };
-
-
-      this.sessionState.set(
-        session
+        })
       );
 
+  }
 
-      this.persistSession(
-        session
+
+  // =========================================================
+  // CADASTRO (API NESTJS) E LOGIN AUTOMÁTICO
+  // =========================================================
+
+  cadastrar(
+    nome: string,
+    email: string,
+    senha: string
+  ): Observable<void> {
+
+    return this.http
+      .post(
+        `${API_URL}/auth/register`,
+        { nome, email, senha }
+      )
+      .pipe(
+        switchMap(() => this.login(email, senha))
       );
-
-
-      return true;
-
-    }
-
-
-    // =====================================================
-    // PROCURA A CONTA DO USUÁRIO
-    // =====================================================
-
-    const conta =
-      DEMO_ACCOUNTS.find(
-        usuario =>
-          usuario.email ===
-          normalizedEmail
-      );
-
-
-    // =====================================================
-    // E-MAIL OU SENHA INCORRETOS
-    // =====================================================
-
-    if (
-      !conta ||
-      conta.senha !== senha
-    ) {
-
-      return false;
-
-    }
-
-
-    // =====================================================
-    // FOTO DA CONTA
-    // =====================================================
-
-    const foto =
-      this.getFotoDaConta(
-        conta.id
-      );
-
-
-    // =====================================================
-    // CRIA A SESSÃO DO USUÁRIO
-    // =====================================================
-
-    const session: AuthSession = {
-
-      user: {
-
-        id:
-          conta.id,
-
-        nome:
-          conta.nome,
-
-        email:
-          conta.email,
-
-        tipo:
-          'usuario',
-
-        fotoPerfil:
-          foto,
-
-      },
-
-      accessToken:
-        null,
-
-      expiresAt:
-        Date.now() +
-        SESSION_DURATION_MS,
-
-    };
-
-
-    // =====================================================
-    // SALVA A SESSÃO
-    // =====================================================
-
-    this.sessionState.set(
-      session
-    );
-
-
-    this.persistSession(
-      session
-    );
-
-
-    return true;
 
   }
 
@@ -571,38 +273,21 @@ export class AuthSessionService {
     const session =
       this.sessionState();
 
-
     if (!session) {
 
       return;
 
     }
 
-
-    // =======================================================
-    // SALVA A FOTO SOMENTE NESTE COMPUTADOR
-    // =======================================================
-
-    if (
-      typeof localStorage !==
-      'undefined'
-    ) {
-
-      const chave =
-        `${FOTO_PERFIL_STORAGE_KEY}_${session.user.id}`;
-
+    // Salva a foto somente neste computador
+    if (typeof localStorage !== 'undefined') {
 
       localStorage.setItem(
-        chave,
+        `${FOTO_PERFIL_STORAGE_KEY}_${session.user.id}`,
         foto
       );
 
     }
-
-
-    // =======================================================
-    // ATUALIZA A SESSÃO ATUAL
-    // =======================================================
 
     const novaSession: AuthSession = {
 
@@ -612,22 +297,15 @@ export class AuthSessionService {
 
         ...session.user,
 
-        fotoPerfil:
-          foto,
+        fotoPerfil: foto,
 
       },
 
     };
 
+    this.sessionState.set(novaSession);
 
-    this.sessionState.set(
-      novaSession
-    );
-
-
-    this.persistSession(
-      novaSession
-    );
+    this.persistSession(novaSession);
 
   }
 
@@ -643,17 +321,11 @@ export class AuthSessionService {
     const session =
       this.sessionState();
 
-
     if (!session) {
 
       return;
 
     }
-
-
-    const nomeLimpo =
-      novoNome.trim();
-
 
     const novaSession: AuthSession = {
 
@@ -663,22 +335,15 @@ export class AuthSessionService {
 
         ...session.user,
 
-        nome:
-          nomeLimpo,
+        nome: novoNome.trim(),
 
       },
 
     };
 
+    this.sessionState.set(novaSession);
 
-    this.sessionState.set(
-      novaSession
-    );
-
-
-    this.persistSession(
-      novaSession
-    );
+    this.persistSession(novaSession);
 
   }
 
@@ -701,21 +366,14 @@ export class AuthSessionService {
   private readInitialSession():
     AuthSession | null {
 
-    if (
-      typeof sessionStorage ===
-      'undefined'
-    ) {
+    if (typeof sessionStorage === 'undefined') {
 
       return null;
 
     }
 
-
     const raw =
-      sessionStorage.getItem(
-        SESSION_STORAGE_KEY
-      );
-
+      sessionStorage.getItem(SESSION_STORAGE_KEY);
 
     if (!raw) {
 
@@ -723,12 +381,10 @@ export class AuthSessionService {
 
     }
 
-
     try {
 
       const parsed: AuthSession =
         JSON.parse(raw);
-
 
       if (
 
@@ -740,41 +396,25 @@ export class AuthSessionService {
 
         !parsed.expiresAt ||
 
-        parsed.expiresAt <=
-          Date.now()
+        parsed.expiresAt <= Date.now()
 
       ) {
 
-        sessionStorage.removeItem(
-          SESSION_STORAGE_KEY
-        );
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
 
         return null;
 
       }
 
-
-      // =====================================================
-      // GARANTE A FOTO CORRETA AO REABRIR O SITE
-      // =====================================================
-
-      const foto =
-        this.getFotoDaConta(
-          parsed.user.id
-        );
-
-
+      // Garante a foto correta ao reabrir o site
       parsed.user.fotoPerfil =
-        foto;
-
+        this.getFotoDaConta(parsed.user);
 
       return parsed;
 
     } catch {
 
-      sessionStorage.removeItem(
-        SESSION_STORAGE_KEY
-      );
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
 
       return null;
 
@@ -791,22 +431,15 @@ export class AuthSessionService {
     session: AuthSession
   ): void {
 
-    if (
-      typeof sessionStorage ===
-      'undefined'
-    ) {
+    if (typeof sessionStorage === 'undefined') {
 
       return;
 
     }
 
-
     sessionStorage.setItem(
-
       SESSION_STORAGE_KEY,
-
       JSON.stringify(session)
-
     );
 
   }
@@ -818,19 +451,11 @@ export class AuthSessionService {
 
   private clearSession(): void {
 
-    this.sessionState.set(
-      null
-    );
+    this.sessionState.set(null);
 
+    if (typeof sessionStorage !== 'undefined') {
 
-    if (
-      typeof sessionStorage !==
-      'undefined'
-    ) {
-
-      sessionStorage.removeItem(
-        SESSION_STORAGE_KEY
-      );
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
 
     }
 

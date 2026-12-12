@@ -17,10 +17,7 @@ export class App {
 
   readonly mostrarPainelDev = isDevMode();
   readonly usuarioLogado = this.authSessionService.isAuthenticated;
-  readonly login = () => this.authSessionService.loginDemo(
-  'dev@stum.local',
-  '12345678'
-);
+ 
   readonly logout = () => this.authSessionService.logout();
   isLoginRoute = this.router.url.startsWith('/login');
 

@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import {
@@ -41,6 +42,8 @@ export class Login implements OnDestroy {
   private readonly route =
     inject(ActivatedRoute);
 
+  nome = '';
+
   email = '';
 
   senha = '';
@@ -48,6 +51,8 @@ export class Login implements OnDestroy {
   mostrarSenha = false;
 
   lembrarDeMim = true;
+
+  modoCadastro = signal(false);
 
   carregando = signal(false);
 
@@ -111,7 +116,40 @@ export class Login implements OnDestroy {
   }
 
 
+  // Decide se o formulário faz login ou cadastro
+  enviar(): void {
+
+    if (this.modoCadastro()) {
+
+      this.cadastrar();
+
+    } else {
+
+      this.entrar();
+    }
+  }
+
+
+  alternarModo(): void {
+
+    this.modoCadastro.update(
+      (valor) => !valor
+    );
+
+    this.mensagem.set('');
+
+    this.mensagemTipo.set('');
+
+    this.senha = '';
+  }
+
+
   entrar(): void {
+
+    if (this.carregando()) {
+
+      return;
+    }
 
     this.mensagem.set('');
 
@@ -139,10 +177,7 @@ export class Login implements OnDestroy {
 
 
     // Valida o e-mail
-    if (
-      !/^\S+@\S+\.\S+$/
-        .test(emailNormalizado)
-    ) {
+    if (!/^\S+@\S+\.\S+$/.test(emailNormalizado)) {
 
       this.mensagem.set(
         'Informe um e-mail válido para continuar.'
@@ -178,56 +213,137 @@ export class Login implements OnDestroy {
     this.carregando.set(true);
 
 
-    // Simulação de processamento do login
-    setTimeout(() => {
+    this.authSessionService
+      .login(emailNormalizado, this.senha)
+      .subscribe({
 
-      const loginRealizado =
-        this.authSessionService.loginDemo(
-          emailNormalizado,
-          this.senha
-        );
+        next: () => {
 
+          this.mensagem.set(
+            'Acesso autorizado. Bem-vindo ao universo STUM.'
+          );
 
-      // Login inválido
-      if (!loginRealizado) {
+          this.mensagemTipo.set('sucesso');
 
-        this.mensagem.set(
-          'E-mail ou senha inválidos.'
-        );
+          this.carregando.set(false);
 
-        this.mensagemTipo.set('erro');
+          this.router.navigateByUrl(returnUrl);
+        },
 
-        this.carregando.set(false);
+        error: (erro: HttpErrorResponse) => {
 
-        return;
-      }
+          this.mensagem.set(
+            erro.status === 401
+              ? 'E-mail ou senha inválidos.'
+              : 'Não foi possível entrar. Verifique se o servidor está ativo.'
+          );
 
+          this.mensagemTipo.set('erro');
 
-      // Login realizado com sucesso
-      this.mensagem.set(
-        'Acesso autorizado. Bem-vindo ao universo STUM.'
-      );
-
-      this.mensagemTipo.set('sucesso');
-
-      this.carregando.set(false);
-
-
-      // Admin e usuário comum seguem para a página principal
-      this.router.navigateByUrl(
-        returnUrl
-      );
-
-    }, 950);
+          this.carregando.set(false);
+        },
+      });
   }
 
 
-  criarConta(): void {
+  cadastrar(): void {
 
-    this.mensagem.set(
-      'Fluxo de criação de conta disponível em breve.'
-    );
+    if (this.carregando()) {
 
-    this.mensagemTipo.set('sucesso');
+      return;
+    }
+
+    this.mensagem.set('');
+
+    this.mensagemTipo.set('');
+
+
+    const nomeLimpo =
+      this.nome.trim();
+
+    const emailNormalizado =
+      this.email
+        .trim()
+        .toLowerCase();
+
+
+    if (nomeLimpo.length < 2) {
+
+      this.mensagem.set(
+        'Informe seu nome com pelo menos 2 letras.'
+      );
+
+      this.mensagemTipo.set('erro');
+
+      return;
+    }
+
+
+    if (!/^\S+@\S+\.\S+$/.test(emailNormalizado)) {
+
+      this.mensagem.set(
+        'Informe um e-mail válido para continuar.'
+      );
+
+      this.mensagemTipo.set('erro');
+
+      return;
+    }
+
+
+    if (this.senha.length < 8) {
+
+      this.mensagem.set(
+        'A senha precisa ter pelo menos 8 caracteres.'
+      );
+
+      this.mensagemTipo.set('erro');
+
+      return;
+    }
+
+
+    const returnUrl =
+      this.route
+        .snapshot
+        .queryParamMap
+        .get('returnUrl') || '/produtos';
+
+
+    this.carregando.set(true);
+
+
+    this.authSessionService
+      .cadastrar(nomeLimpo, emailNormalizado, this.senha)
+      .subscribe({
+
+        next: () => {
+
+          this.mensagem.set(
+            'Conta criada. Bem-vindo ao universo STUM.'
+          );
+
+          this.mensagemTipo.set('sucesso');
+
+          this.carregando.set(false);
+
+          this.router.navigateByUrl(returnUrl);
+        },
+
+        error: (erro: HttpErrorResponse) => {
+
+          this.mensagem.set(
+            erro.status === 409
+              ? 'Este e-mail já está cadastrado.'
+              : erro.status === 400
+                ? 'Dados inválidos. Confira o nome, o e-mail e a senha.'
+                : 'Não foi possível criar a conta. Verifique se o servidor está ativo.'
+          );
+
+          this.mensagemTipo.set('erro');
+
+          this.carregando.set(false);
+        },
+      });
   }
 }
