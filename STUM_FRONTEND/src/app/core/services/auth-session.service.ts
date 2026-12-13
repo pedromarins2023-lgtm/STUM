@@ -1,3 +1,5 @@
+
+import { API_URL } from '../api.config';
 import { HttpClient } from '@angular/common/http';
 import {
   Injectable,
@@ -45,10 +47,9 @@ export interface AuthSession {
 
 // =========================================================
 // CONFIGURAÇÕES
-// =========================================================
+// =========================================================+
 
-const API_URL =
-  'http://localhost:3000';
+
 
 const SESSION_STORAGE_KEY =
   'stum.auth.session';

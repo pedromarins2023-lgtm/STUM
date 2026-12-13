@@ -89,7 +89,7 @@ const METADADOS_PRODUTO: Record<
   string,
   Omit<
     ProdutoCatalogo,
-    'nome' | 'preco' | 'imagem' | 'descricao'
+    'id' | 'nome' | 'preco' | 'imagem' | 'descricao'
   >
 > = {
 
@@ -443,7 +443,7 @@ const METADADOS_PRODUTO: Record<
 
 const METADADOS_PADRAO: Omit<
   ProdutoCatalogo,
-  'nome' | 'preco' | 'imagem' | 'descricao'
+  'id' | 'nome' | 'preco' | 'imagem' | 'descricao'
 > = {
 
   plataforma: [

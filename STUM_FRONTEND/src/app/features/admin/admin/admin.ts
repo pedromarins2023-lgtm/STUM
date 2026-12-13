@@ -219,27 +219,31 @@ export class Admin {
       Math.round(preco * 100) / 100; 
  
  
-    // Atualiza o produto 
-    this.produtosService.alterarPreco( 
-      produto.nome, 
-      precoFinal 
-    ); 
- 
- 
-    // Mensagem 
-    this.mensagem.set( 
-      `Preço de ${produto.nome} atualizado com sucesso!` 
-    ); 
- 
-    this.tipoMensagem.set('sucesso'); 
- 
- 
-    // Fecha edição 
-    this.jogoEditando.set(null); 
- 
-    this.novoPreco.set(null); 
- 
-  } 
+        // Atualiza o produto no banco de dados
+    this.produtosService
+      .alterarPreco(produto.nome, precoFinal)
+      .subscribe({
+        next: () => {
+          this.mensagem.set(
+            `Preço de ${produto.nome} atualizado com sucesso!`
+          );
+
+          this.tipoMensagem.set('sucesso');
+
+          // Fecha edição
+          this.jogoEditando.set(null);
+
+          this.novoPreco.set(null);
+        },
+        error: () => {
+          this.mensagem.set(
+            'Não foi possível salvar o preço. Verifique se o servidor está ativo e se você está logado como administrador.'
+          );
+
+          this.tipoMensagem.set('erro');
+        }
+      });
+    }
  
  
   // ========================================================= 
