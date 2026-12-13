@@ -129,6 +129,23 @@
     >
 
       Amigos
+      @if (notificacoes.resumo().total > 0) {
+        <span
+          class="badge-notificacoes"
+          aria-hidden="true"
+          [title]="notificacoes.resumo().total + ' notificações não lidas'"
+        >
+          {{ notificacoes.resumo().total > 99 ? '99+' : notificacoes.resumo().total }}
+        </span>
+      } @else if (notificacoes.erro()) {
+        <span
+          class="badge-notificacoes badge-erro"
+          [attr.aria-label]="notificacoes.erro()"
+          [title]="notificacoes.erro()"
+        >
+          !
+        </span>
+      }
 
     </button>
 

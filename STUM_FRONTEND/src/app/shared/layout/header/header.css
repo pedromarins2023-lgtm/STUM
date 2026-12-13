@@ -132,6 +132,27 @@ mat-toolbar::before {
     transform 0.2s ease;
 }
 
+.badge-notificacoes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.badge-notificacoes.badge-erro {
+  min-width: 16px;
+  background: #9a6b22;
+}
+
 
 /* =========================================================
    EFEITO HOVER

@@ -14,9 +14,12 @@ describe('ChatService', () => {
   let messageModel: {
     find: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
+    updateMany: ReturnType<typeof vi.fn>;
+    aggregate: ReturnType<typeof vi.fn>;
   };
   let friendshipModel: {
     findOne: ReturnType<typeof vi.fn>;
+    countDocuments: ReturnType<typeof vi.fn>;
   };
   let service: ChatService;
 
@@ -29,6 +32,7 @@ describe('ChatService', () => {
   beforeEach(() => {
     messageModel = {
       find: vi.fn().mockReturnValue(consulta([])),
+      aggregate: vi.fn().mockReturnValue({ exec: vi.fn().mockResolvedValue([]) }),
       create: vi.fn().mockResolvedValue({
         id: mensagemId,
         remetenteId: usuarioId,
@@ -36,10 +40,16 @@ describe('ChatService', () => {
         texto: 'Oi!',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
       }),
+      updateMany: vi.fn().mockReturnValue({
+        exec: vi.fn().mockResolvedValue({ modifiedCount: 2 }),
+      }),
     };
     friendshipModel = {
       findOne: vi.fn().mockReturnValue({
         exec: vi.fn().mockResolvedValue({ status: 'aceita' }),
+      }),
+      countDocuments: vi.fn().mockReturnValue({
+        exec: vi.fn().mockResolvedValue(1),
       }),
     };
     service = new ChatService(
@@ -108,6 +118,46 @@ describe('ChatService', () => {
     expect(messageModel.find).toHaveBeenCalledWith({
       conversaId,
       _id: { $gt: new Types.ObjectId(mensagemId) },
+    });
+  });
+
+  it('marks only received messages up to the visible message as read', async () => {
+    await expect(
+      service.marcarLidas(usuarioId, amigoId, mensagemId),
+    ).resolves.toEqual({ marcadasLidas: 2 });
+
+    expect(messageModel.updateMany).toHaveBeenCalledWith(
+      {
+        conversaId,
+        remetenteId: amigoId,
+        destinatarioId: usuarioId,
+        lidaEm: null,
+        _id: { $lte: new Types.ObjectId(mensagemId) },
+      },
+      { $set: { lidaEm: expect.any(Date) } },
+    );
+  });
+
+  it('combines unread messages and received friend requests into the badge summary', async () => {
+    messageModel.aggregate.mockReturnValue({
+      exec: vi.fn().mockResolvedValue([
+        { _id: amigoId, quantidade: 2 },
+        { _id: 'dddddddddddddddddddddddd', quantidade: 1 },
+      ]),
+    });
+
+    await expect(service.notificacoes(usuarioId)).resolves.toEqual({
+      mensagensNaoLidas: 3,
+      mensagensPorAmigo: {
+        [amigoId]: 2,
+        dddddddddddddddddddddddd: 1,
+      },
+      solicitacoesRecebidas: 1,
+      total: 4,
+    });
+    expect(friendshipModel.countDocuments).toHaveBeenCalledWith({
+      destinatarioId: usuarioId,
+      status: 'pendente',
     });
   });
 });

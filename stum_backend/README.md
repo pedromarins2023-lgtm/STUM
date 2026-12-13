@@ -112,6 +112,10 @@ periodicamente. O texto tem limite de 2000 caracteres.
 - `GET /chat/:usuarioId/mensagens?apos=<mensagemId>` lista mensagens novas
   depois do identificador informado (até 100 por consulta).
 - `POST /chat/:usuarioId/mensagens` envia `{ "texto": "..." }`.
+- `PATCH /chat/:usuarioId/lidas?ate=<mensagemId>` marca como lidas as mensagens
+  recebidas até a última mensagem exibida.
+- `GET /chat/notificacoes` retorna as mensagens não lidas por amigo, a
+  quantidade de solicitações recebidas e a contagem total para o selo.
 
 ## Deployment
 

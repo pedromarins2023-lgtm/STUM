@@ -55,6 +55,11 @@
             </span>
           }
           <span class="contato-chat-nome">{{ amigo.nome }}</span>
+          @if (notificacoes.resumo().mensagensPorAmigo[amigo.id] > 0) {
+            <span class="badge-mensagens" [attr.aria-label]="notificacoes.resumo().mensagensPorAmigo[amigo.id] + ' mensagens não lidas'">
+              {{ notificacoes.resumo().mensagensPorAmigo[amigo.id] }}
+            </span>
+          }
         </button>
       </div>
     </aside>
@@ -256,7 +261,13 @@
             <span class="eyebrow">SOLICITAÇÕES RECEBIDAS</span>
             <h2>Pedidos para você</h2>
           </div>
-          <span class="contador">{{ solicitacoes().recebidas.length }}</span>
+          <span
+            class="contador"
+            [class.contador-notificacao]="solicitacoes().recebidas.length > 0"
+            [attr.aria-label]="solicitacoes().recebidas.length + ' solicitações recebidas'"
+          >
+            {{ solicitacoes().recebidas.length }}
+          </span>
         </div>
 
         <p *ngIf="carregandoDados()" class="lista-vazia">Carregando...</p>
@@ -379,6 +390,12 @@
             }
             <div class="usuario-dados">
               <strong>{{ amigo.nome }}</strong>
+              @if (notificacoes.resumo().mensagensPorAmigo[amigo.id] > 0) {
+                <span class="badge-mensagens-inline">
+                  {{ notificacoes.resumo().mensagensPorAmigo[amigo.id] }}
+                  não lidas
+                </span>
+              }
             </div>
             <button
               type="button"

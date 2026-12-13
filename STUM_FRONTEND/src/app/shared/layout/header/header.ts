@@ -3,6 +3,7 @@ import {
   HostListener,
   inject
 } from '@angular/core';
+import type { OnInit } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
@@ -27,6 +28,7 @@ import {
   AuthSessionService
 } from '../../../core/services/auth-session.service';
 import { obterIniciais } from '../../../core/utils/iniciais-nome';
+import { NotificacoesService } from '../../../core/services/notificacoes.service';
 
 
 @Component({
@@ -48,7 +50,7 @@ import { obterIniciais } from '../../../core/utils/iniciais-nome';
 })
 
 
-export class Header {
+export class Header implements OnInit {
 
   // =========================================================
   // CARRINHO
@@ -68,7 +70,14 @@ export class Header {
   readonly authSession =
     inject(AuthSessionService);
 
+  readonly notificacoes =
+    inject(NotificacoesService);
+
   readonly extrairIniciais = obterIniciais;
+
+  ngOnInit(): void {
+    this.notificacoes.iniciarAtualizacao();
+  }
 
 
   // =========================================================

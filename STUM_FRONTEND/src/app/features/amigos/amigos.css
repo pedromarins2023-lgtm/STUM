@@ -136,6 +136,34 @@ p {
   font-size: 12px;
 }
 
+.contador-notificacao {
+  background: #e5484d;
+  color: #ffffff;
+}
+
+.badge-mensagens,
+.badge-mensagens-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.badge-mensagens {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+}
+
+.badge-mensagens-inline {
+  width: fit-content;
+  padding: 3px 7px;
+}
+
 .busca-form {
   display: flex;
   gap: 9px;
@@ -450,6 +478,8 @@ button:disabled {
 }
 
 .contato-chat-nome {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   font-size: 12px;
   text-overflow: ellipsis;

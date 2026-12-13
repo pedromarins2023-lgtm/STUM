@@ -11,6 +11,13 @@ export interface MensagemChat {
   enviadoEm: string;
 }
 
+export interface ResumoNotificacoes {
+  mensagensNaoLidas: number;
+  mensagensPorAmigo: Record<string, number>;
+  solicitacoesRecebidas: number;
+  total: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -27,6 +34,22 @@ export class ChatService {
       `${API_URL}/chat/${encodeURIComponent(amigoId)}/mensagens`,
       { params },
     );
+  }
+
+  marcarLidas(
+    amigoId: string,
+    ate: string,
+  ): Observable<{ marcadasLidas: number }> {
+    const params = new HttpParams().set('ate', ate);
+    return this.http.patch<{ marcadasLidas: number }>(
+      `${API_URL}/chat/${encodeURIComponent(amigoId)}/lidas`,
+      {},
+      { params },
+    );
+  }
+
+  notificacoes(): Observable<ResumoNotificacoes> {
+    return this.http.get<ResumoNotificacoes>(`${API_URL}/chat/notificacoes`);
   }
 
   enviar(amigoId: string, texto: string): Observable<MensagemChat> {

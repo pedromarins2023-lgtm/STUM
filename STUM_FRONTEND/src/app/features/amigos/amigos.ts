@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin, interval, Subscription } from 'rxjs';
 import { AuthSessionService } from '../../core/services/auth-session.service';
 import { ChatService, type MensagemChat } from '../../core/services/chat.service';
+import { NotificacoesService } from '../../core/services/notificacoes.service';
 import { obterIniciais } from '../../core/utils/iniciais-nome';
 import {
   AmigosService,
@@ -38,6 +39,7 @@ export class Amigos implements OnInit {
   private readonly chatService = inject(ChatService);
   private readonly destroyRef = inject(DestroyRef);
   readonly authSession = inject(AuthSessionService);
+  readonly notificacoes = inject(NotificacoesService);
 
   readonly extrairIniciais = obterIniciais;
   nomeBusca = '';
@@ -70,6 +72,7 @@ export class Amigos implements OnInit {
   private consultaChatEmAndamento = false;
 
   ngOnInit(): void {
+    this.notificacoes.iniciarAtualizacao();
     this.carregarDados();
   }
 
@@ -261,6 +264,7 @@ export class Amigos implements OnInit {
     requisicao.subscribe({
       next: () => {
         this.solicitacaoEmAndamento.set('');
+        this.notificacoes.atualizar();
         this.carregarDados();
         if (this.nomeBusca.trim().length >= 2) {
           this.buscar();
@@ -300,6 +304,10 @@ export class Amigos implements OnInit {
           if (this.amigoChatSelecionado()?.id === amigo.id) {
             this.adicionarMensagens(mensagens);
             this.rolarChatAteOFim();
+            const ultimaMensagem = mensagens[mensagens.length - 1];
+            if (ultimaMensagem) {
+              this.marcarMensagensLidas(amigo.id, ultimaMensagem.id);
+            }
           }
           this.carregandoMensagens.set(false);
           this.consultaChatEmAndamento = false;
@@ -315,6 +323,24 @@ export class Amigos implements OnInit {
             this.carregandoMensagens.set(false);
           }
           this.consultaChatEmAndamento = false;
+        },
+      });
+  }
+
+  private marcarMensagensLidas(amigoId: string, ate: string): void {
+    this.chatService
+      .marcarLidas(amigoId, ate)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ marcadasLidas }) => {
+          if (marcadasLidas > 0) {
+            this.notificacoes.atualizar();
+          }
+        },
+        error: (erro: HttpErrorResponse) => {
+          this.erroChat.set(
+            this.mensagemErro(erro, 'Não foi possível atualizar as mensagens lidas.'),
+          );
         },
       });
   }

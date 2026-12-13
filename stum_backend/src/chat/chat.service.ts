@@ -41,6 +41,62 @@ export class ChatService {
     return ordenadas.map((mensagem) => this.paraResposta(mensagem));
   }
 
+  async marcarLidas(usuarioId: string, amigoId: string, ate: string) {
+    const conversaId = await this.validarConversa(usuarioId, amigoId);
+    if (!Types.ObjectId.isValid(ate)) {
+      throw new BadRequestException('Identificador de mensagem inválido.');
+    }
+
+    const resultado = await this.messageModel
+      .updateMany(
+        {
+          conversaId,
+          remetenteId: amigoId,
+          destinatarioId: usuarioId,
+          lidaEm: null,
+          _id: { $lte: new Types.ObjectId(ate) },
+        },
+        { $set: { lidaEm: new Date() } },
+      )
+      .exec();
+
+    return { marcadasLidas: resultado.modifiedCount };
+  }
+
+  async notificacoes(usuarioId: string) {
+    const [mensagensPorAmigo, solicitacoesRecebidas] = await Promise.all([
+      this.messageModel
+        .aggregate<{ _id: string; quantidade: number }>([
+          { $match: { destinatarioId: usuarioId, lidaEm: null } },
+          {
+            $group: {
+              _id: '$remetenteId',
+              quantidade: { $sum: 1 },
+            },
+          },
+        ])
+        .exec(),
+      this.friendshipModel
+        .countDocuments({ destinatarioId: usuarioId, status: 'pendente' })
+        .exec(),
+    ]);
+
+    const porAmigo = Object.fromEntries(
+      mensagensPorAmigo.map(({ _id, quantidade }) => [_id, quantidade]),
+    );
+    const totalMensagens = mensagensPorAmigo.reduce(
+      (total, grupo) => total + grupo.quantidade,
+      0,
+    );
+
+    return {
+      mensagensNaoLidas: totalMensagens,
+      mensagensPorAmigo: porAmigo,
+      solicitacoesRecebidas,
+      total: totalMensagens + solicitacoesRecebidas,
+    };
+  }
+
   async enviar(usuarioId: string, amigoId: string, texto: string) {
     const conversaId = await this.validarConversa(usuarioId, amigoId);
     const textoLimpo = texto.trim();
