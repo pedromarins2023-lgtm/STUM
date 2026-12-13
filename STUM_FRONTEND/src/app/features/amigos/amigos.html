@@ -7,6 +7,10 @@
       <h1>Amigos</h1>
       <p>Encontre jogadores, envie solicitações e confira suas bibliotecas.</p>
     </div>
+    <button type="button" class="botao-chat" (click)="abrirChat()">
+      <span aria-hidden="true">💬</span>
+      Chat
+    </button>
   </header>
 
   <p
@@ -18,6 +22,123 @@
   >
     {{ mensagem() }}
   </p>
+
+  <section
+    *ngIf="chatAberto() && !perfilSelecionado()"
+    class="chat-container"
+    aria-label="Chat com amigos"
+  >
+    <aside class="chat-contatos">
+      <div class="chat-contatos-cabecalho">
+        <h2>Conversas</h2>
+        <button type="button" class="botao-secundario" (click)="fecharChat()">
+          ← Amigos
+        </button>
+      </div>
+      <p *ngIf="!carregandoDados() && !amigos().length" class="lista-vazia">
+        Adicione amigos e aceite as solicitações para conversar.
+      </p>
+      <div class="lista-rolavel chat-lista-amigos">
+        <button
+          *ngFor="let amigo of amigos()"
+          type="button"
+          class="contato-chat"
+          [class.selecionado]="amigoChatSelecionado()?.id === amigo.id"
+          [attr.aria-pressed]="amigoChatSelecionado()?.id === amigo.id"
+          (click)="selecionarAmigoChat(amigo)"
+        >
+          @if (amigo.fotoPerfil) {
+            <img [src]="amigo.fotoPerfil" [alt]="'Foto de ' + amigo.nome" />
+          } @else {
+            <span class="avatar-iniciais" aria-hidden="true">
+              {{ extrairIniciais(amigo.nome) }}
+            </span>
+          }
+          <span class="contato-chat-nome">{{ amigo.nome }}</span>
+        </button>
+      </div>
+    </aside>
+
+    <section class="chat-conversa" aria-label="Mensagens">
+      <ng-container *ngIf="amigoChatSelecionado() as amigo; else semConversa">
+        <header class="chat-conversa-cabecalho">
+          @if (amigo.fotoPerfil) {
+            <img [src]="amigo.fotoPerfil" [alt]="'Foto de ' + amigo.nome" />
+          } @else {
+            <span class="avatar-iniciais" role="img" [attr.aria-label]="'Iniciais de ' + amigo.nome">
+              {{ extrairIniciais(amigo.nome) }}
+            </span>
+          }
+          <div>
+            <h2>{{ amigo.nome }}</h2>
+            <span>Mensagens salvas no histórico</span>
+          </div>
+        </header>
+
+        <div
+          #chatMensagens
+          class="chat-mensagens"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          [attr.aria-label]="'Conversa com ' + amigo.nome"
+        >
+          <p *ngIf="carregandoMensagens()" class="lista-vazia">
+            Carregando mensagens...
+          </p>
+          <p
+            *ngIf="!carregandoMensagens() && !mensagensChat().length"
+            class="chat-vazio"
+          >
+            Ainda não há mensagens. Diga oi para {{ amigo.nome }}!
+          </p>
+          <article
+            *ngFor="let mensagem of mensagensChat()"
+            class="mensagem-chat"
+            [class.minha-mensagem]="mensagem.remetenteId === authSession.user()?.id"
+          >
+            <p>{{ mensagem.texto }}</p>
+            <time [attr.datetime]="mensagem.enviadoEm">
+              {{ formatarHora(mensagem.enviadoEm) }}
+            </time>
+          </article>
+        </div>
+
+        <p *ngIf="erroChat()" class="chat-erro" role="alert">
+          {{ erroChat() }}
+        </p>
+
+        <form class="chat-form" (ngSubmit)="enviarMensagem()">
+          <label class="sr-only" [for]="'mensagem-' + amigo.id">
+            Escreva uma mensagem
+          </label>
+          <textarea
+            [id]="'mensagem-' + amigo.id"
+            name="textoMensagem"
+            [(ngModel)]="textoMensagem"
+            maxlength="2000"
+            rows="2"
+            placeholder="Escreva uma mensagem..."
+            required
+          ></textarea>
+          <button
+            type="submit"
+            class="botao-primario"
+            [disabled]="enviandoMensagem() || !textoMensagem.trim()"
+          >
+            {{ enviandoMensagem() ? 'Enviando...' : 'Enviar' }}
+          </button>
+        </form>
+      </ng-container>
+      <ng-template #semConversa>
+        <div class="chat-sem-selecao">
+          <span aria-hidden="true">💬</span>
+          <h2>Suas conversas</h2>
+          <p>Escolha um amigo para começar a conversar.</p>
+        </div>
+      </ng-template>
+    </section>
+  </section>
 
   <section *ngIf="perfilSelecionado() as perfil" class="perfil-publico">
     <button class="voltar" type="button" (click)="fecharPerfil()">
@@ -54,7 +175,7 @@
     </ng-template>
   </section>
 
-  <div *ngIf="!perfilSelecionado()" class="amigos-grid">
+  <div *ngIf="!perfilSelecionado() && !chatAberto()" class="amigos-grid">
     <section class="painel busca-painel">
       <div class="painel-heading">
         <div>
@@ -265,6 +386,13 @@
               (click)="abrirPerfil(amigo)"
             >
               Ver perfil
+            </button>
+            <button
+              type="button"
+              class="botao-primario"
+              (click)="abrirConversa(amigo)"
+            >
+              💬 Chat
             </button>
           </article>
         </div>

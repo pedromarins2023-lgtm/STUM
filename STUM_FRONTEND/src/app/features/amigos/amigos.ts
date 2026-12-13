@@ -1,8 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, interval, Subscription } from 'rxjs';
+import { AuthSessionService } from '../../core/services/auth-session.service';
+import { ChatService, type MensagemChat } from '../../core/services/chat.service';
 import { obterIniciais } from '../../core/utils/iniciais-nome';
 import {
   AmigosService,
@@ -24,6 +35,9 @@ import { Header } from '../../shared/layout/header/header';
 })
 export class Amigos implements OnInit {
   private readonly amigosService = inject(AmigosService);
+  private readonly chatService = inject(ChatService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly authSession = inject(AuthSessionService);
 
   readonly extrairIniciais = obterIniciais;
   nomeBusca = '';
@@ -40,6 +54,20 @@ export class Amigos implements OnInit {
   perfilSelecionado = signal<PerfilPublico | null>(null);
   mensagem = signal('');
   tipoMensagem = signal<'sucesso' | 'erro' | ''>('');
+  chatAberto = signal(false);
+  amigoChatSelecionado = signal<UsuarioAmigo | null>(null);
+  mensagensChat = signal<MensagemChat[]>([]);
+  carregandoMensagens = signal(false);
+  enviandoMensagem = signal(false);
+  erroChat = signal('');
+  textoMensagem = '';
+
+  @ViewChild('chatMensagens')
+  private chatMensagens?: ElementRef<HTMLDivElement>;
+
+  private pollingChat?: Subscription;
+  private requisicaoMensagens?: Subscription;
+  private consultaChatEmAndamento = false;
 
   ngOnInit(): void {
     this.carregarDados();
@@ -122,6 +150,77 @@ export class Amigos implements OnInit {
     this.perfilSelecionado.set(null);
   }
 
+  abrirChat(): void {
+    this.perfilSelecionado.set(null);
+    this.chatAberto.set(true);
+  }
+
+  fecharChat(): void {
+    this.pararPollingChat();
+    this.requisicaoMensagens?.unsubscribe();
+    this.consultaChatEmAndamento = false;
+    this.chatAberto.set(false);
+    this.amigoChatSelecionado.set(null);
+    this.mensagensChat.set([]);
+    this.erroChat.set('');
+  }
+
+  abrirConversa(amigo: UsuarioAmigo): void {
+    this.abrirChat();
+    this.selecionarAmigoChat(amigo);
+  }
+
+  selecionarAmigoChat(amigo: UsuarioAmigo): void {
+    this.pararPollingChat();
+    this.requisicaoMensagens?.unsubscribe();
+    this.consultaChatEmAndamento = false;
+    this.amigoChatSelecionado.set(amigo);
+    this.mensagensChat.set([]);
+    this.erroChat.set('');
+    this.textoMensagem = '';
+    this.carregarMensagens(true);
+    this.pollingChat = interval(4000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.carregarMensagens(false));
+  }
+
+  enviarMensagem(): void {
+    const amigo = this.amigoChatSelecionado();
+    const texto = this.textoMensagem.trim();
+    if (!amigo || !texto || this.enviandoMensagem()) {
+      return;
+    }
+
+    this.enviandoMensagem.set(true);
+    this.erroChat.set('');
+    this.chatService
+      .enviar(amigo.id, texto)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (mensagem) => {
+          if (this.amigoChatSelecionado()?.id === amigo.id) {
+            this.adicionarMensagens([mensagem]);
+            this.textoMensagem = '';
+            this.rolarChatAteOFim();
+          }
+          this.enviandoMensagem.set(false);
+        },
+        error: (erro: HttpErrorResponse) => {
+          this.erroChat.set(
+            this.mensagemErro(erro, 'Não foi possível enviar a mensagem.'),
+          );
+          this.enviandoMensagem.set(false);
+        },
+      });
+  }
+
+  formatarHora(data: string): string {
+    return new Date(data).toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
   solicitar(usuario: ResultadoBuscaAmigo): void {
     this.executarAcao(
       usuario.id,
@@ -176,6 +275,74 @@ export class Amigos implements OnInit {
         this.tipoMensagem.set('erro');
         this.solicitacaoEmAndamento.set('');
       },
+    });
+  }
+
+  private carregarMensagens(inicial: boolean): void {
+    const amigo = this.amigoChatSelecionado();
+    if (!amigo || this.consultaChatEmAndamento) {
+      return;
+    }
+
+    const mensagensAtuais = this.mensagensChat();
+    const ultimaMensagem = mensagensAtuais[mensagensAtuais.length - 1];
+    this.consultaChatEmAndamento = true;
+    if (inicial) {
+      this.carregandoMensagens.set(true);
+    }
+    this.erroChat.set('');
+
+    this.requisicaoMensagens = this.chatService
+      .listar(amigo.id, inicial ? undefined : ultimaMensagem?.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (mensagens) => {
+          if (this.amigoChatSelecionado()?.id === amigo.id) {
+            this.adicionarMensagens(mensagens);
+            this.rolarChatAteOFim();
+          }
+          this.carregandoMensagens.set(false);
+          this.consultaChatEmAndamento = false;
+        },
+        error: (erro: HttpErrorResponse) => {
+          if (this.amigoChatSelecionado()?.id === amigo.id) {
+            this.erroChat.set(
+              this.mensagemErro(
+                erro,
+                'Não foi possível carregar as mensagens.',
+              ),
+            );
+            this.carregandoMensagens.set(false);
+          }
+          this.consultaChatEmAndamento = false;
+        },
+      });
+  }
+
+  private adicionarMensagens(novasMensagens: MensagemChat[]): void {
+    this.mensagensChat.update((atuais) => {
+      const porId = new Map(atuais.map((mensagem) => [mensagem.id, mensagem]));
+      for (const mensagem of novasMensagens) {
+        porId.set(mensagem.id, mensagem);
+      }
+
+      return [...porId.values()].sort(
+        (a, b) => Date.parse(a.enviadoEm) - Date.parse(b.enviadoEm),
+      );
+    });
+  }
+
+  private pararPollingChat(): void {
+    this.pollingChat?.unsubscribe();
+    this.pollingChat = undefined;
+  }
+
+  private rolarChatAteOFim(): void {
+    requestAnimationFrame(() => {
+      const elemento = this.chatMensagens?.nativeElement;
+      if (elemento) {
+        elemento.scrollTop = elemento.scrollHeight;
+      }
     });
   }
 

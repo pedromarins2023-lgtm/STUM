@@ -102,6 +102,17 @@ aceitas pelo destinatário antes de criarem uma amizade.
 - `GET /amigos/perfis/:usuarioId` retorna nome, foto e jogos da biblioteca.
   Perfis e bibliotecas são visíveis a qualquer usuário autenticado.
 
+## Chat entre amigos
+
+As conversas exigem autenticação e só podem ocorrer entre amizades aceitas.
+As mensagens são persistidas no MongoDB; o frontend consulta novas mensagens
+periodicamente. O texto tem limite de 2000 caracteres.
+
+- `GET /chat/:usuarioId/mensagens` lista até as últimas 100 mensagens.
+- `GET /chat/:usuarioId/mensagens?apos=<mensagemId>` lista mensagens novas
+  depois do identificador informado (até 100 por consulta).
+- `POST /chat/:usuarioId/mensagens` envia `{ "texto": "..." }`.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
