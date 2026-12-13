@@ -192,14 +192,12 @@ export class AuthSessionService {
 
   private getFotoDaConta(
     user: AuthUser
-  ): string {
-
-    return (
+  ): string | null {
+    const foto =
       user.fotoPerfil
-      ?? this.getFotoPersonalizada(user.id)
-      ?? FOTO_PADRAO
-    );
+      ?? this.getFotoPersonalizada(user.id);
 
+    return foto === FOTO_PADRAO ? null : foto;
   }
 
 

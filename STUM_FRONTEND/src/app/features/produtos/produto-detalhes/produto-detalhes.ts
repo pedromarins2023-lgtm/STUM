@@ -45,6 +45,7 @@ import {
   ComentariosService
 } from '../../../core/services/comentarios.service';
 import type { Comentario } from '../../../core/services/comentarios.service';
+import { obterIniciais } from '../../../core/utils/iniciais-nome';
 
 import {
   EspecificacoesTecnicas
@@ -78,6 +79,7 @@ import { Header } from '../../../shared/layout/header/header';
 
 
 export class ProdutoDetalhes {
+  readonly extrairIniciais = obterIniciais;
 
   @ViewChild('trailerVideo')
   trailerElement?: ElementRef<HTMLVideoElement>;

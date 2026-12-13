@@ -65,11 +65,21 @@
 
         <div class="foto-wrapper">
 
-          <img
-            [src]="fotoPerfil()"
-            [alt]="'Foto de ' + nomeUsuario()"
-            class="foto-perfil"
-          />
+          @if (fotoPerfil()) {
+            <img
+              [src]="fotoPerfil()!"
+              [alt]="'Foto de ' + nomeUsuario()"
+              class="foto-perfil"
+            />
+          } @else {
+            <div
+              class="foto-perfil foto-iniciais"
+              role="img"
+              [attr.aria-label]="'Iniciais de ' + nomeUsuario()"
+            >
+              {{ iniciaisPerfil() }}
+            </div>
+          }
 
           <label
             class="botao-foto"

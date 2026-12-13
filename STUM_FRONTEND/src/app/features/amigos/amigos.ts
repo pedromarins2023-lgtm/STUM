@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { obterIniciais } from '../../core/utils/iniciais-nome';
 import {
   AmigosService,
   type PerfilPublico,
@@ -24,7 +25,7 @@ import { Header } from '../../shared/layout/header/header';
 export class Amigos implements OnInit {
   private readonly amigosService = inject(AmigosService);
 
-  readonly fotoPadrao = 'assets/perfil/admin.jpg';
+  readonly extrairIniciais = obterIniciais;
   nomeBusca = '';
   buscando = signal(false);
   carregandoDados = signal(true);

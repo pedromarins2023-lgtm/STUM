@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { AuthSessionService } from '../../core/services/auth-session.service';
 import { BibliotecaService } from '../../core/services/biblioteca';
 import type { JogoBiblioteca } from '../../core/services/biblioteca';
+import { obterIniciais } from '../../core/utils/iniciais-nome';
 
 import { Header } from '../../shared/layout/header/header';
 import { Footer } from '../../shared/footer/footer';
@@ -89,6 +90,10 @@ export class Perfil implements OnInit {
 
   readonly fotoPerfil =
     this.authSession.fotoPerfil;
+
+  readonly iniciaisPerfil = computed(() =>
+    obterIniciais(this.nomeUsuario()),
+  );
 
 
   // =========================================================

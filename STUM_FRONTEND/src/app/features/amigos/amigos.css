@@ -206,7 +206,12 @@ button:disabled {
 }
 
 .usuario-card > img,
-.perfil-publico-cabecalho > img {
+.perfil-publico-cabecalho > img,
+.usuario-card > .avatar-iniciais,
+.perfil-publico-cabecalho > .avatar-iniciais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
@@ -214,6 +219,13 @@ button:disabled {
   border-radius: 50%;
   object-fit: cover;
   background: #18181b;
+}
+
+.avatar-iniciais {
+  background: linear-gradient(145deg, #51358a, #21183d);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .usuario-dados {
@@ -277,6 +289,12 @@ button:disabled {
 .perfil-publico-cabecalho > img {
   width: 76px;
   height: 76px;
+}
+
+.perfil-publico-cabecalho > .avatar-iniciais {
+  width: 76px;
+  height: 76px;
+  font-size: 24px;
 }
 
 .perfil-publico-cabecalho h2 {

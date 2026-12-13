@@ -26,6 +26,7 @@ import {
 import {
   AuthSessionService
 } from '../../../core/services/auth-session.service';
+import { obterIniciais } from '../../../core/utils/iniciais-nome';
 
 
 @Component({
@@ -66,6 +67,8 @@ export class Header {
 
   readonly authSession =
     inject(AuthSessionService);
+
+  readonly extrairIniciais = obterIniciais;
 
 
   // =========================================================

@@ -24,10 +24,17 @@
       ← Voltar para Amigos
     </button>
     <div class="perfil-publico-cabecalho">
-      <img
-        [src]="perfil.fotoPerfil || fotoPadrao"
-        [alt]="'Foto de ' + perfil.nome"
-      />
+      @if (perfil.fotoPerfil) {
+        <img [src]="perfil.fotoPerfil" [alt]="'Foto de ' + perfil.nome" />
+      } @else {
+        <span
+          class="avatar-iniciais avatar-perfil"
+          role="img"
+          [attr.aria-label]="'Iniciais de ' + perfil.nome"
+        >
+          {{ extrairIniciais(perfil.nome) }}
+        </span>
+      }
       <div>
         <span class="eyebrow">PERFIL DO JOGADOR</span>
         <h2>{{ perfil.nome }}</h2>
@@ -81,10 +88,13 @@
 
       <div class="lista-rolavel" aria-label="Resultados da pesquisa">
         <article *ngFor="let usuario of usuariosEncontrados()" class="usuario-card">
-          <img
-            [src]="usuario.fotoPerfil || fotoPadrao"
-            [alt]="'Foto de ' + usuario.nome"
-          />
+          @if (usuario.fotoPerfil) {
+            <img [src]="usuario.fotoPerfil" [alt]="'Foto de ' + usuario.nome" />
+          } @else {
+            <span class="avatar-iniciais" role="img" [attr.aria-label]="'Iniciais de ' + usuario.nome">
+              {{ extrairIniciais(usuario.nome) }}
+            </span>
+          }
           <div class="usuario-dados">
             <strong>{{ usuario.nome }}</strong>
             <span *ngIf="usuario.estadoAmizade === 'enviada'">Solicitação enviada</span>
@@ -140,10 +150,16 @@
             *ngFor="let solicitacao of solicitacoes().recebidas"
             class="usuario-card"
           >
-            <img
-              [src]="solicitacao.usuario.fotoPerfil || fotoPadrao"
-              [alt]="'Foto de ' + solicitacao.usuario.nome"
-            />
+            @if (solicitacao.usuario.fotoPerfil) {
+              <img
+                [src]="solicitacao.usuario.fotoPerfil"
+                [alt]="'Foto de ' + solicitacao.usuario.nome"
+              />
+            } @else {
+              <span class="avatar-iniciais" role="img" [attr.aria-label]="'Iniciais de ' + solicitacao.usuario.nome">
+                {{ extrairIniciais(solicitacao.usuario.nome) }}
+              </span>
+            }
             <div class="usuario-dados">
               <strong>{{ solicitacao.usuario.nome }}</strong>
               <button
@@ -195,10 +211,16 @@
             *ngFor="let solicitacao of solicitacoes().enviadas"
             class="usuario-card"
           >
-            <img
-              [src]="solicitacao.usuario.fotoPerfil || fotoPadrao"
-              [alt]="'Foto de ' + solicitacao.usuario.nome"
-            />
+            @if (solicitacao.usuario.fotoPerfil) {
+              <img
+                [src]="solicitacao.usuario.fotoPerfil"
+                [alt]="'Foto de ' + solicitacao.usuario.nome"
+              />
+            } @else {
+              <span class="avatar-iniciais" role="img" [attr.aria-label]="'Iniciais de ' + solicitacao.usuario.nome">
+                {{ extrairIniciais(solicitacao.usuario.nome) }}
+              </span>
+            }
             <div class="usuario-dados">
               <strong>{{ solicitacao.usuario.nome }}</strong>
               <span>Aguardando aceite</span>
@@ -227,7 +249,13 @@
         </p>
         <div class="lista-rolavel lista-compacta">
           <article *ngFor="let amigo of amigos()" class="usuario-card">
-            <img [src]="amigo.fotoPerfil || fotoPadrao" [alt]="'Foto de ' + amigo.nome" />
+            @if (amigo.fotoPerfil) {
+              <img [src]="amigo.fotoPerfil" [alt]="'Foto de ' + amigo.nome" />
+            } @else {
+              <span class="avatar-iniciais" role="img" [attr.aria-label]="'Iniciais de ' + amigo.nome">
+                {{ extrairIniciais(amigo.nome) }}
+              </span>
+            }
             <div class="usuario-dados">
               <strong>{{ amigo.nome }}</strong>
             </div>

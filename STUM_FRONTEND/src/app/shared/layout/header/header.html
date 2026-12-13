@@ -46,10 +46,12 @@
 
       } @else {
 
-        <!-- EMOJI CASO O USUÁRIO AINDA NÃO TENHA FOTO -->
-
-        <span class="usuario-icone">
-          
+        <span
+          class="usuario-icone usuario-iniciais"
+          role="img"
+          [attr.aria-label]="'Iniciais de ' + (authSession.userName() || 'usuário')"
+        >
+          {{ extrairIniciais(authSession.userName()) }}
         </span>
 
       }
