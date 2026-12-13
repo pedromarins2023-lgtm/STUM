@@ -1571,3 +1571,93 @@
   }
 
 }
+
+.senha-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(280px, 1fr);
+  gap: 30px;
+  padding: 28px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #0c0c0e;
+}
+
+.senha-cabecalho h2 {
+  margin: 0 0 8px;
+  color: var(--branco);
+  font-size: 22px;
+}
+
+.senha-cabecalho p {
+  margin: 0;
+  color: var(--cinza);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.senha-card form {
+  display: grid;
+  gap: 9px;
+}
+
+.senha-card label {
+  margin-top: 6px;
+  color: var(--cinza-claro);
+  font-size: 12px;
+}
+
+.senha-card input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  outline: none;
+  background: #080809;
+  color: var(--branco);
+}
+
+.senha-card input:focus {
+  border-color: var(--borda-roxa);
+}
+
+.senha-card button {
+  min-height: 42px;
+  margin-top: 8px;
+  border: 1px solid var(--borda-roxa);
+  border-radius: 5px;
+  background: rgba(124, 77, 255, 0.12);
+  color: var(--branco);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.senha-card button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.senha-mensagem {
+  margin: 4px 0 0;
+  color: var(--cinza-claro);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.senha-mensagem.erro {
+  color: #f0a0a0;
+}
+
+.senha-mensagem.sucesso {
+  color: var(--roxo-claro);
+}
+
+@media (max-width: 700px) {
+  .senha-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 22px 18px;
+  }
+}

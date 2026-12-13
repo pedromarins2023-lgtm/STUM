@@ -1,4 +1,7 @@
 import {
+  HttpErrorResponse,
+} from '@angular/common/http';
+import {
   Component,
   ChangeDetectionStrategy,
   DestroyRef,
@@ -9,6 +12,8 @@ import {
   inject,
   signal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 
 import { CommonModule } from '@angular/common';
 
@@ -39,6 +44,7 @@ import {
 import {
   ComentariosService
 } from '../../../core/services/comentarios.service';
+import type { Comentario } from '../../../core/services/comentarios.service';
 
 import {
   EspecificacoesTecnicas
@@ -98,6 +104,8 @@ export class ProdutoDetalhes {
 
   private destroyRef =
     inject(DestroyRef);
+
+  private comentariosProdutoCarregado: string | null = null;
 
 
   // =========================
@@ -196,6 +204,39 @@ export class ProdutoDetalhes {
       } else {
         this.dashPlayer?.reset();
       }
+    });
+
+    effect(() => {
+      const produtoId = this.produto()?.id;
+      if (!produtoId || produtoId === this.comentariosProdutoCarregado) {
+        return;
+      }
+
+      this.comentariosProdutoCarregado = produtoId;
+      this.comentarios.set([]);
+      this.carregandoComentarios.set(true);
+      this.erroCarregamentoComentarios.set('');
+
+      this.comentariosService
+        .listar(produtoId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (comentarios) => {
+            this.comentarios.set(comentarios);
+            this.carregandoComentarios.set(false);
+          },
+          error: (error: unknown) => {
+            this.erroCarregamentoComentarios.set(
+              error instanceof HttpErrorResponse
+                ? this.mensagemHttp(
+                    error,
+                    'Não foi possível carregar as avaliações.',
+                  )
+                : 'Não foi possível carregar as avaliações.',
+            );
+            this.carregandoComentarios.set(false);
+          },
+        });
     });
   }
 
@@ -307,23 +348,24 @@ export class ProdutoDetalhes {
     signal('');
 
 
-  comentarios = computed(() => {
+  comentarios = signal<Comentario[]>([]);
 
-    const jogo =
-      this.produto();
+  carregandoComentarios = signal(true);
 
+  erroCarregamentoComentarios = signal('');
 
-    if (!jogo) {
-      return [];
+  enviandoComentario = signal(false);
+
+  mediaAvaliacoes = computed(() => {
+    const comentarios = this.comentarios();
+    if (comentarios.length === 0) {
+      return 0;
     }
 
-
-    return this
-      .comentariosService
-      .comentariosDoProduto(
-        jogo.nome
-      );
-
+    return comentarios.reduce(
+      (total, comentario) => total + comentario.estrelas,
+      0,
+    ) / comentarios.length;
   });
 
 
@@ -338,7 +380,7 @@ export class ProdutoDetalhes {
   }
 
 
-  enviarComentario(): void {
+  async enviarComentario(): Promise<void> {
 
     const jogo =
       this.produto();
@@ -364,71 +406,55 @@ export class ProdutoDetalhes {
     }
 
 
-    /*
-      Por enquanto, vamos pegar
-      o nome salvo no localStorage.
-
-      Depois podemos conectar
-      diretamente ao seu AuthSessionService.
-    */
-
-    const usuario =
-      this.obterNomeUsuario();
-
-
-    this.comentariosService.adicionar(
-
-      jogo.nome,
-
-      usuario,
-
-      texto,
-
-      this.estrelasSelecionadas()
-
-    );
-
-
-    this.novoComentario = '';
-
-    this.estrelasSelecionadas.set(5);
-
-    this.mensagemErro.set('');
-
-  }
-
-
-  obterNomeUsuario(): string {
-
-    try {
-
-      const sessao =
-        localStorage.getItem(
-          'stum.auth.session'
-        );
-
-
-      if (!sessao) {
-        return 'Usuário';
-      }
-
-
-      const dados =
-        JSON.parse(sessao);
-
-
-      return (
-        dados?.user?.nome ||
-        dados?.nome ||
-        'Usuário'
-      );
-
-    } catch {
-
-      return 'Usuário';
-
+    if (this.enviandoComentario()) {
+      return;
     }
 
+    this.enviandoComentario.set(true);
+
+    try {
+      const comentario = await firstValueFrom(
+        this.comentariosService.adicionar(
+          jogo.id,
+          texto,
+          this.estrelasSelecionadas(),
+        ),
+      );
+
+      this.comentarios.update((lista) => [comentario, ...lista]);
+      this.novoComentario = '';
+      this.estrelasSelecionadas.set(5);
+      this.mensagemErro.set('');
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse)) {
+        throw error;
+      }
+
+      this.mensagemErro.set(
+        this.mensagemHttp(
+          error,
+          'Não foi possível enviar sua avaliação.',
+        ),
+      );
+    } finally {
+      this.enviandoComentario.set(false);
+    }
+  }
+
+  private mensagemHttp(
+    error: HttpErrorResponse,
+    fallback: string,
+  ): string {
+    if (error.status === 401) {
+      return 'Entre na sua conta para enviar uma avaliação.';
+    }
+
+    const mensagem = error.error?.message;
+    if (Array.isArray(mensagem)) {
+      return mensagem.join(' ');
+    }
+
+    return typeof mensagem === 'string' ? mensagem : fallback;
   }
 
 
@@ -465,6 +491,9 @@ export class ProdutoDetalhes {
 
 
     this.carrinhoService.adicionar({
+
+      id:
+        produto.id,
 
       nome:
         produto.nome,

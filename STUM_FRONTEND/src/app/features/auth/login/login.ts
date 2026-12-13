@@ -118,7 +118,6 @@ export class Login implements OnDestroy {
 
   // Decide se o formulário faz login ou cadastro
   enviar(): void {
-
     if (this.modoCadastro()) {
 
       this.cadastrar();
@@ -141,6 +140,7 @@ export class Login implements OnDestroy {
     this.mensagemTipo.set('');
 
     this.senha = '';
+
   }
 
 
@@ -346,4 +346,5 @@ export class Login implements OnDestroy {
         },
       });
   }
+
 }

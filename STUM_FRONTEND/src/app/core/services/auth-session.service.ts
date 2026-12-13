@@ -44,6 +44,10 @@ export interface AuthSession {
 
 }
 
+export interface AuthMessage {
+  message: string;
+}
+
 
 // =========================================================
 // CONFIGURAÇÕES
@@ -259,6 +263,18 @@ export class AuthSessionService {
       .pipe(
         switchMap(() => this.login(email, senha))
       );
+
+  }
+
+  alterarSenha(
+    senhaAtual: string,
+    novaSenha: string
+  ): Observable<AuthMessage> {
+
+    return this.http.post<AuthMessage>(
+      `${API_URL}/auth/change-password`,
+      { senhaAtual, novaSenha }
+    );
 
   }
 

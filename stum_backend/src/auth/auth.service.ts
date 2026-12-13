@@ -1,8 +1,13 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import type { UserDocument } from '../users/user.schema.js';
 import { UsersService } from '../users/users.service.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 
@@ -56,6 +61,40 @@ export class AuthService {
 
     return this.paraResposta(usuario);
   }
+
+  async alterarSenha(usuarioId: string, dto: ChangePasswordDto) {
+    const usuario = await this.usersService.buscarPorIdComSenha(usuarioId);
+
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário não encontrado.');
+    }
+
+    if (!(await compare(dto.senhaAtual, usuario.senhaHash))) {
+      throw new BadRequestException('A senha atual está incorreta.');
+    }
+
+    if (await compare(dto.novaSenha, usuario.senhaHash)) {
+      throw new BadRequestException(
+        'A nova senha deve ser diferente da senha atual.',
+      );
+    }
+
+    const novaSenhaHash = await hash(dto.novaSenha, 12);
+    const atualizada = await this.usersService.atualizarSenha(
+      usuarioId,
+      usuario.senhaHash,
+      novaSenhaHash,
+    );
+
+    if (!atualizada) {
+      throw new BadRequestException(
+        'A senha foi alterada em outra solicitação. Tente novamente.',
+      );
+    }
+
+    return { message: 'Senha alterada com sucesso.' };
+  }
+
   // Mesmo formato do AuthUser usado no Angular
   private paraResposta(usuario: UserDocument) {
     return {

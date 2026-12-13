@@ -1124,6 +1124,7 @@ export class ListaProdutos {
 ) {
 
   this.carrinhoService.adicionar({
+    id: produto.id,
     nome: produto.nome,
     preco: produto.preco,
     imagem: produto.imagem

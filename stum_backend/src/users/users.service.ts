@@ -40,6 +40,25 @@ export class UsersService {
       .exec();
   }
 
+  buscarPorIdComSenha(id: string): Promise<UserDocument | null> {
+    return this.userModel.findById(id).select('+senhaHash').exec();
+  }
+
+  async atualizarSenha(
+    id: string,
+    senhaHashAtual: string,
+    novaSenhaHash: string,
+  ): Promise<boolean> {
+    const resultado = await this.userModel
+      .updateOne(
+        { _id: id, senhaHash: senhaHashAtual },
+        { $set: { senhaHash: novaSenhaHash } },
+      )
+      .exec();
+
+    return resultado.modifiedCount === 1;
+  }
+
   buscarPorId(id: string): Promise<UserDocument | null> {
     return this.userModel.findById(id).exec();
   }

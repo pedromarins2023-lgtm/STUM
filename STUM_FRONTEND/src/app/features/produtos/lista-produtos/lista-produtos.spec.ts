@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
 
 import { ListaProdutos } from './lista-produtos';
+import { CarrinhoService } from '../../../core/services/carrinho.service';
 
 describe('ListaProdutos', () => {
   let component: ListaProdutos;
@@ -645,6 +646,10 @@ describe('ListaProdutos', () => {
     expect(
       component.quantidadeCarrinho()
     ).toBeGreaterThan(quantidadeAntes);
+
+    expect(
+      TestBed.inject(CarrinhoService).itens()[0].id
+    ).toBe(produto.id);
   });
 
   it('deve limpar o carrinho', () => {

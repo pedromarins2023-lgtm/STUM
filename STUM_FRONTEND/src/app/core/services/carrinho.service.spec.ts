@@ -45,13 +45,14 @@ describe('CarrinhoService', () => {
 
   it('deve usar valores padrão quando alguns dados não forem informados', () => {
     service.adicionar({
+      id: 'bbbbbbbbbbbbbbbbbbbbbbbb',
       nome: 'Minecraft',
       preco: 80
     });
 
     const item = service.itens()[0];
 
-    expect(item.id).toBe('Minecraft');
+    expect(item.id).toBe('bbbbbbbbbbbbbbbbbbbbbbbb');
     expect(item.imagem).toBe('/assets/placeholder-game-cover.png');
     expect(item.plataforma).toBe('PC');
     expect(item.edicao).toBe('Standard');

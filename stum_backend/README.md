@@ -57,6 +57,36 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Pedidos e biblioteca
+
+As rotas abaixo exigem autenticação com `Authorization: Bearer <token>`.
+
+- `POST /pedidos` cria um pedido e adiciona os jogos comprados à biblioteca.
+  Envie `produtoIds` (IDs dos produtos) e `metodoPagamento` (`pix` ou `cartao`).
+  Os preços e os dados dos jogos são obtidos do banco; o total não é aceito do
+  cliente.
+- `GET /pedidos` lista somente os pedidos do usuário autenticado.
+- `GET /biblioteca` lista os jogos da biblioteca do usuário autenticado.
+
+O fluxo de pagamento é simulado: o pedido é marcado como pago sem integração
+com uma operadora ou cobrança real.
+
+## Comentários e avaliações
+
+- `GET /produtos/:produtoId/comentarios` lista publicamente as avaliações do
+  jogo, compartilhadas entre todas as contas.
+- `POST /produtos/:produtoId/comentarios` exige autenticação e recebe
+  `texto` (até 500 caracteres) e `estrelas` (inteiro de 1 a 5). A identidade e
+  o nome do autor são obtidos da sessão autenticada, não do cliente.
+
+## Alteração de senha
+
+- `POST /auth/change-password` exige autenticação (`Authorization: Bearer
+  <token>`) e recebe `{ "senhaAtual": "...", "novaSenha": "..." }`.
+- A senha atual é validada e a nova senha (de 8 a 72 caracteres) é armazenada
+  no MongoDB como hash bcrypt. A senha em texto puro nunca é persistida.
+- Na interface, a alteração fica no perfil da conta autenticada.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

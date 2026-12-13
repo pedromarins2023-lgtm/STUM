@@ -28,9 +28,12 @@ export class CarrinhoService {
 
   total = this.subtotal;
 
-  adicionar(produto: Partial<CarrinhoItem> & Pick<CarrinhoItem, 'nome' | 'preco'>) {
+  adicionar(
+    produto: Pick<CarrinhoItem, 'id' | 'nome' | 'preco'> &
+      Partial<CarrinhoItem>
+  ) {
     const itemNormalizado: CarrinhoItem = {
-      id: produto.id ?? produto.nome,
+      id: produto.id,
       nome: produto.nome,
       preco: produto.preco,
       imagem: produto.imagem ?? '/assets/placeholder-game-cover.png',

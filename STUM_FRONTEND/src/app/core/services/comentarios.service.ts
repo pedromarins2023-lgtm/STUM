@@ -1,171 +1,33 @@
-import {
-  Injectable,
-  computed,
-  signal
-} from '@angular/core';
-
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_URL } from '../api.config';
 
 export interface Comentario {
   id: string;
-  produtoNome: string;
+  produtoId: string;
   usuario: string;
   texto: string;
   estrelas: number;
   data: string;
 }
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ComentariosService {
+  private readonly http = inject(HttpClient);
 
-  private readonly STORAGE_KEY = 'stum.comentarios';
-
-
-  private comentariosSignal =
-    signal<Comentario[]>(
-      this.carregarComentarios()
+  listar(produtoId: string): Observable<Comentario[]> {
+    return this.http.get<Comentario[]>(
+      `${API_URL}/produtos/${encodeURIComponent(produtoId)}/comentarios`,
     );
-
-
-  comentarios =
-    this.comentariosSignal.asReadonly();
-
-
-  totalComentarios = computed(
-    () => this.comentariosSignal().length
-  );
-
-
-  private carregarComentarios(): Comentario[] {
-
-    try {
-
-      const dados =
-        localStorage.getItem(
-          this.STORAGE_KEY
-        );
-
-
-      if (!dados) {
-        return [];
-      }
-
-
-      return JSON.parse(dados);
-
-    } catch (error) {
-
-      console.error(
-        'Erro ao carregar comentários:',
-        error
-      );
-
-      return [];
-
-    }
-
   }
 
-
-  private salvarNoStorage(
-    comentarios: Comentario[]
-  ): void {
-
-    localStorage.setItem(
-      this.STORAGE_KEY,
-      JSON.stringify(comentarios)
+  adicionar(produtoId: string, texto: string, estrelas: number): Observable<Comentario> {
+    return this.http.post<Comentario>(
+      `${API_URL}/produtos/${encodeURIComponent(produtoId)}/comentarios`,
+      { texto, estrelas },
     );
-
   }
-
-
-  adicionar(
-    produtoNome: string,
-    usuario: string,
-    texto: string,
-    estrelas: number
-  ): void {
-
-    const novoComentario: Comentario = {
-
-      id: crypto.randomUUID(),
-
-      produtoNome,
-
-      usuario,
-
-      texto,
-
-      estrelas,
-
-      data: new Date().toISOString()
-
-    };
-
-
-    const novaLista = [
-
-      novoComentario,
-
-      ...this.comentariosSignal()
-
-    ];
-
-
-    this.comentariosSignal.set(
-      novaLista
-    );
-
-
-    this.salvarNoStorage(
-      novaLista
-    );
-
-  }
-
-
-  comentariosDoProduto(
-    produtoNome: string
-  ): Comentario[] {
-
-    return this
-      .comentariosSignal()
-      .filter(
-
-        comentario =>
-          comentario.produtoNome === produtoNome
-
-      );
-
-  }
-
-
-  remover(
-    id: string
-  ): void {
-
-    const novaLista =
-      this
-        .comentariosSignal()
-        .filter(
-
-          comentario =>
-            comentario.id !== id
-
-        );
-
-
-    this.comentariosSignal.set(
-      novaLista
-    );
-
-
-    this.salvarNoStorage(
-      novaLista
-    );
-
-  }
-
 }

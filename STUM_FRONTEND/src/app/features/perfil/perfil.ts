@@ -1,15 +1,19 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
   inject,
+  OnInit,
   signal
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { AuthSessionService } from '../../core/services/auth-session.service';
 import { BibliotecaService } from '../../core/services/biblioteca';
+import type { JogoBiblioteca } from '../../core/services/biblioteca';
 
 import { Header } from '../../shared/layout/header/header';
 import { Footer } from '../../shared/footer/footer';
@@ -22,6 +26,7 @@ import { Footer } from '../../shared/footer/footer';
 
   imports: [
     CommonModule,
+    FormsModule,
     RouterLink,
     Header,
     Footer
@@ -33,7 +38,7 @@ import { Footer } from '../../shared/footer/footer';
 })
 
 
-export class Perfil {
+export class Perfil implements OnInit {
 
   // =========================================================
   // SERVIÇOS
@@ -90,10 +95,23 @@ export class Perfil {
   // JOGOS DA BIBLIOTECA
   // =========================================================
 
-  jogosBiblioteca =
-    signal(
-      this.bibliotecaService.getJogos()
-    );
+  jogosBiblioteca = signal<JogoBiblioteca[]>([]);
+
+  carregandoBiblioteca = signal(true);
+
+  erroBiblioteca = signal<string | null>(null);
+
+  senhaAtual = '';
+
+  novaSenha = '';
+
+  confirmarNovaSenha = '';
+
+  salvandoSenha = signal(false);
+
+  mensagemSenha = signal('');
+
+  tipoMensagemSenha = signal<'sucesso' | 'erro' | ''>('');
 
 
   // =========================================================
@@ -106,6 +124,23 @@ export class Perfil {
       return this.jogosBiblioteca().length;
 
     });
+
+  ngOnInit(): void {
+    this.bibliotecaService.listar().subscribe({
+      next: (jogos) => {
+        this.jogosBiblioteca.set(jogos);
+        this.carregandoBiblioteca.set(false);
+      },
+      error: (error: unknown) => {
+        this.erroBiblioteca.set(
+          error instanceof HttpErrorResponse && error.status === 401
+            ? 'Sua sessão expirou. Entre novamente para acessar sua biblioteca.'
+            : 'A biblioteca não respondeu. Verifique o backend e a conexão com o banco de dados.',
+        );
+        this.carregandoBiblioteca.set(false);
+      },
+    });
+  }
 
 
   // =========================================================
@@ -193,7 +228,6 @@ export class Perfil {
 
     }
 
-
     this.authSession.atualizarNome(
       nome
     );
@@ -213,6 +247,61 @@ export class Perfil {
       'Perfil atualizado com sucesso!'
     );
 
+  }
+
+  alterarSenha(): void {
+    if (this.salvandoSenha()) {
+      return;
+    }
+
+    this.mensagemSenha.set('');
+    this.tipoMensagemSenha.set('');
+
+    if (!this.senhaAtual) {
+      this.mensagemSenha.set('Informe sua senha atual.');
+      this.tipoMensagemSenha.set('erro');
+      return;
+    }
+
+    if (this.novaSenha.length < 8 || this.novaSenha.length > 72) {
+      this.mensagemSenha.set('A nova senha deve ter entre 8 e 72 caracteres.');
+      this.tipoMensagemSenha.set('erro');
+      return;
+    }
+
+    if (this.novaSenha !== this.confirmarNovaSenha) {
+      this.mensagemSenha.set('As novas senhas não coincidem.');
+      this.tipoMensagemSenha.set('erro');
+      return;
+    }
+
+    this.salvandoSenha.set(true);
+
+    this.authSession.alterarSenha(this.senhaAtual, this.novaSenha).subscribe({
+      next: (resposta) => {
+        this.senhaAtual = '';
+        this.novaSenha = '';
+        this.confirmarNovaSenha = '';
+        this.mensagemSenha.set(resposta.message);
+        this.tipoMensagemSenha.set('sucesso');
+        this.salvandoSenha.set(false);
+      },
+      error: (erro: HttpErrorResponse) => {
+        const mensagemServidor =
+          typeof erro.error?.message === 'string'
+            ? erro.error.message
+            : '';
+
+        this.mensagemSenha.set(
+          erro.status === 401
+            ? 'Sua sessão expirou. Entre novamente para alterar a senha.'
+            : mensagemServidor ||
+                'Não foi possível alterar a senha. Verifique a senha atual e tente novamente.',
+        );
+        this.tipoMensagemSenha.set('erro');
+        this.salvandoSenha.set(false);
+      },
+    });
   }
 
 

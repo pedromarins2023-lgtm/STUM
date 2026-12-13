@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   FormControl,
   FormGroup,
@@ -7,18 +8,20 @@ import {
   Validators
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { AuthSessionService } from '../../../core/services/auth-session.service';
 import {
   CarrinhoItem,
   CarrinhoService
 } from '../../../core/services/carrinho.service';
-import { BibliotecaService } from '../../../core/services/biblioteca';
+import { PedidosService } from '../../../core/services/pedidos.service';
+import type { MetodoPagamento } from '../../../core/services/pedidos.service';
 
 import { Footer } from '../../../shared/footer/footer';
 import { Header } from '../../../shared/layout/header/header';
 
-type MetodoPagamento = 'pix' | 'cartao' | null;
+type MetodoSelecionado = MetodoPagamento | null;
 
 @Component({
   selector: 'app-checkout',
@@ -37,7 +40,7 @@ export class Checkout {
 
   private readonly carrinhoService = inject(CarrinhoService);
   private readonly authSessionService = inject(AuthSessionService);
-  private readonly bibliotecaService = inject(BibliotecaService);
+  private readonly pedidosService = inject(PedidosService);
 
   itens = this.carrinhoService.itens;
   total = this.carrinhoService.total;
@@ -45,7 +48,7 @@ export class Checkout {
 
   mensagemErro = signal<string | null>(null);
   compraFinalizada = signal(false);
-  metodoPagamento = signal<MetodoPagamento>(null);
+  metodoPagamento = signal<MetodoSelecionado>(null);
   processando = signal(false);
   billingOpen = signal(false);
 
@@ -150,7 +153,7 @@ export class Checkout {
     ];
   }
 
-  selecionarMetodo(metodo: MetodoPagamento): void {
+  selecionarMetodo(metodo: MetodoSelecionado): void {
     this.metodoPagamento.set(metodo);
     this.mensagemErro.set(null);
   }
@@ -249,7 +252,9 @@ export class Checkout {
       return;
     }
 
-    if (!this.metodoPagamento()) {
+    const metodoSelecionado = this.metodoPagamento();
+
+    if (!metodoSelecionado) {
       this.mensagemErro.set(
         'Selecione um método de pagamento para continuar.'
       );
@@ -257,7 +262,7 @@ export class Checkout {
       return;
     }
 
-    if (this.metodoPagamento() === 'cartao') {
+    if (metodoSelecionado === 'cartao') {
       const numero =
         this.formulario.get('numeroCartao')?.value ?? '';
 
@@ -292,41 +297,33 @@ export class Checkout {
 
     this.processando.set(true);
 
-    await new Promise((resolve) =>
-      window.setTimeout(resolve, 1100)
-    );
+    try {
+      await firstValueFrom(
+        this.pedidosService.criar(
+          this.itens().map((item) => item.id),
+          metodoSelecionado,
+        ),
+      );
 
-    /*
-     * COMPRA APROVADA
-     *
-     * Primeiro pegamos os jogos que estavam
-     * no carrinho e adicionamos cada um à Biblioteca.
-     *
-     * O BibliotecaService já verifica se o jogo
-     * existe para evitar duplicatas.
-     */
-    const jogosComprados = [...this.itens()];
+      this.compraFinalizada.set(true);
+      this.carrinhoService.limpar();
+      this.formulario.reset();
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse)) {
+        throw error;
+      }
 
-    jogosComprados.forEach((jogo: CarrinhoItem) => {
-      this.bibliotecaService.adicionarJogo({
-        id: jogo.id,
-        nome: jogo.nome,
-        preco: jogo.preco,
-        imagem: jogo.imagem,
-        plataforma: jogo.plataforma,
-        edicao: jogo.edicao,
-      });
-    });
-
-    /*
-     * Depois de adicionar os jogos à Biblioteca,
-     * finalizamos a compra normalmente.
-     */
-    this.processando.set(false);
-    this.compraFinalizada.set(true);
-
-    this.carrinhoService.limpar();
-    this.formulario.reset();
+      const mensagem = error.error?.message;
+      this.mensagemErro.set(
+        Array.isArray(mensagem)
+          ? mensagem.join(' ')
+          : typeof mensagem === 'string'
+            ? mensagem
+            : 'Não foi possível registrar o pedido. Tente novamente.',
+      );
+    } finally {
+      this.processando.set(false);
+    }
   }
 
   onCardNumberInput(event: Event): void {

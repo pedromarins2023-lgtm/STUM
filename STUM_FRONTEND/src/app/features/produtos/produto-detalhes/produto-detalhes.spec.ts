@@ -3,6 +3,7 @@ import {
   ActivatedRoute,
   provideRouter
 } from '@angular/router';
+import { of } from 'rxjs';
 
 import { ProdutoDetalhes } from './produto-detalhes';
 
@@ -19,6 +20,7 @@ describe('ProdutoDetalhes', () => {
   let comentariosServiceMock: any;
 
   const produtoMock = {
+    id: 'aaaaaaaaaaaaaaaaaaaaaaaa',
     nome: 'GTA V',
     preco: 99.90,
     imagem: '/assets/gta-v.jpg',
@@ -30,7 +32,15 @@ describe('ProdutoDetalhes', () => {
    * Cria uma nova configuração de teste para cada cenário.
    */
   async function criarComponente(
-    nomeProduto: string | null
+    nomeProduto: string | null,
+    comentarios: Array<{
+      id: string;
+      produtoId: string;
+      usuario: string;
+      texto: string;
+      estrelas: number;
+      data: string;
+    }> = []
   ) {
     TestBed.resetTestingModule();
 
@@ -46,8 +56,15 @@ describe('ProdutoDetalhes', () => {
     };
 
     comentariosServiceMock = {
-      comentariosDoProduto: vi.fn(() => []),
-      adicionar: vi.fn()
+      listar: vi.fn(() => of(comentarios)),
+      adicionar: vi.fn(() => of({
+        id: 'comentario-1',
+        produtoId: produtoMock.id,
+        usuario: 'Ana',
+        texto: 'Muito bom!',
+        estrelas: 5,
+        data: '2026-01-01T00:00:00.000Z'
+      }))
     };
 
     await TestBed.configureTestingModule({
@@ -173,29 +190,33 @@ describe('ProdutoDetalhes', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('deve adicionar um comentário válido', () => {
+  it('deve adicionar um comentário válido usando a API', async () => {
     component.novoComentario = 'Jogo muito bom!';
 
     component.selecionarEstrelas(4);
 
-    component.enviarComentario();
+    await component.enviarComentario();
 
     expect(
       comentariosServiceMock.adicionar
     ).toHaveBeenCalledWith(
-      'GTA V',
-      'Usuário',
+      produtoMock.id,
       'Jogo muito bom!',
       4
     );
+    expect(component.comentarios()[0]).toMatchObject({
+      usuario: 'Ana',
+      texto: 'Muito bom!',
+      estrelas: 5
+    });
   });
 
-  it('deve limpar o formulário depois de enviar comentário', () => {
+  it('deve limpar o formulário depois de enviar comentário', async () => {
     component.novoComentario = 'Excelente jogo!';
 
     component.selecionarEstrelas(3);
 
-    component.enviarComentario();
+    await component.enviarComentario();
 
     expect(component.novoComentario).toBe('');
     expect(component.estrelasSelecionadas()).toBe(5);
@@ -212,63 +233,6 @@ describe('ProdutoDetalhes', () => {
     expect(
       comentariosServiceMock.adicionar
     ).not.toHaveBeenCalled();
-  });
-
-  // =========================================================
-  // USUÁRIO
-  // =========================================================
-
-  it('deve retornar Usuário quando não houver sessão', () => {
-    localStorage.removeItem('stum.auth.session');
-
-    expect(
-      component.obterNomeUsuario()
-    ).toBe('Usuário');
-  });
-
-  it('deve obter o nome do usuário da sessão', () => {
-    localStorage.setItem(
-      'stum.auth.session',
-      JSON.stringify({
-        user: {
-          nome: 'Pedro'
-        }
-      })
-    );
-
-    expect(
-      component.obterNomeUsuario()
-    ).toBe('Pedro');
-
-    localStorage.removeItem('stum.auth.session');
-  });
-
-  it('deve obter o nome quando ele estiver diretamente na sessão', () => {
-    localStorage.setItem(
-      'stum.auth.session',
-      JSON.stringify({
-        nome: 'Administrador'
-      })
-    );
-
-    expect(
-      component.obterNomeUsuario()
-    ).toBe('Administrador');
-
-    localStorage.removeItem('stum.auth.session');
-  });
-
-  it('deve retornar Usuário quando a sessão estiver inválida', () => {
-    localStorage.setItem(
-      'stum.auth.session',
-      'sessao-invalida'
-    );
-
-    expect(
-      component.obterNomeUsuario()
-    ).toBe('Usuário');
-
-    localStorage.removeItem('stum.auth.session');
   });
 
   // =========================================================
@@ -294,6 +258,7 @@ describe('ProdutoDetalhes', () => {
     expect(
       carrinhoServiceMock.adicionar
     ).toHaveBeenCalledWith({
+      id: 'aaaaaaaaaaaaaaaaaaaaaaaa',
       nome: 'GTA V',
       preco: 99.90,
       imagem: '/assets/gta-v.jpg'
@@ -314,10 +279,11 @@ describe('ProdutoDetalhes', () => {
   // COMENTÁRIOS DO PRODUTO
   // =========================================================
 
- it('deve buscar os comentários do produto', async () => {
+  it('deve buscar os comentários persistidos pelo ID do produto', async () => {
   const comentariosMock = [
     {
       id: '1',
+      produtoId: produtoMock.id,
       usuario: 'Pedro',
       texto: 'Muito bom!',
       estrelas: 5,
@@ -325,74 +291,14 @@ describe('ProdutoDetalhes', () => {
     }
   ];
 
-  // Cria o componente já com os comentários disponíveis
-  await criarComponente('GTA V');
-
-  comentariosServiceMock.comentariosDoProduto.mockReturnValue(
-    comentariosMock
-  );
-
-  // Como o computed pode ter sido avaliado anteriormente,
-  // criamos novamente o componente com o mock já configurado.
-  TestBed.resetTestingModule();
-
-  produtosServiceMock = {
-    produtos: () => [produtoMock]
-  };
-
-  carrinhoServiceMock = {
-    adicionar: vi.fn(),
-    quantidade: vi.fn(() => 0),
-    itens: vi.fn(() => []),
-    total: vi.fn(() => 0)
-  };
-
-  comentariosServiceMock = {
-    comentariosDoProduto: vi.fn(() => comentariosMock),
-    adicionar: vi.fn()
-  };
-
-  await TestBed.configureTestingModule({
-    imports: [ProdutoDetalhes],
-
-    providers: [
-      provideRouter([]),
-
-      {
-        provide: ActivatedRoute,
-        useValue: {
-          snapshot: {
-            paramMap: {
-              get: vi.fn(() => 'GTA V')
-            }
-          }
-        }
-      },
-
-      {
-        provide: ProdutosService,
-        useValue: produtosServiceMock
-      },
-
-      {
-        provide: CarrinhoService,
-        useValue: carrinhoServiceMock
-      },
-
-      {
-        provide: ComentariosService,
-        useValue: comentariosServiceMock
-      }
-    ]
-  }).compileComponents();
-
-  fixture = TestBed.createComponent(ProdutoDetalhes);
-  component = fixture.componentInstance;
-
-  await fixture.whenStable();
+  await criarComponente('GTA V', comentariosMock);
 
   expect(component.comentarios()).toEqual(comentariosMock);
-});
+  expect(comentariosServiceMock.listar).toHaveBeenCalledWith(
+    produtoMock.id
+  );
+  expect(component.mediaAvaliacoes()).toBe(5);
+  });
 
   it('deve retornar lista vazia de comentários quando não houver produto', async () => {
     await criarComponente('Jogo inexistente');

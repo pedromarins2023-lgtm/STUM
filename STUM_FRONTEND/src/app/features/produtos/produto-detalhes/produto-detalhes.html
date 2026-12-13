@@ -173,6 +173,10 @@
             comentários
           }
 
+          @if (comentarios().length > 0) {
+            · Média {{ mediaAvaliacoes().toFixed(1) }}/5
+          }
+
         </span>
 
       </div>
@@ -232,8 +236,9 @@
             mat-raised-button
             class="botao-enviar-comentario"
             (click)="enviarComentario()"
+            [disabled]="enviandoComentario()"
           >
-            Enviar comentário
+            {{ enviandoComentario() ? 'Enviando...' : 'Enviar comentário' }}
           </button>
 
         </div>
@@ -256,7 +261,19 @@
 
       <div class="lista-comentarios">
 
-        @if (comentarios().length > 0) {
+        @if (carregandoComentarios()) {
+
+          <div class="sem-comentarios">
+            <p>Carregando avaliações...</p>
+          </div>
+
+        } @else if (erroCarregamentoComentarios()) {
+
+          <div class="sem-comentarios" role="alert">
+            <p>{{ erroCarregamentoComentarios() }}</p>
+          </div>
+
+        } @else if (comentarios().length > 0) {
 
           @for (
             comentario of comentarios();

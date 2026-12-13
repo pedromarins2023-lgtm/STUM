@@ -6,6 +6,9 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ProductsModule } from './products/products.module.js';
+import { LibraryModule } from './library/library.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { CommentsModule } from './comments/comments.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,8 +33,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'stum_backend',
     }),
-    AuthModule,    AuthModule,
+    AuthModule,
     ProductsModule,
+    LibraryModule,
+    OrdersModule,
+    CommentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

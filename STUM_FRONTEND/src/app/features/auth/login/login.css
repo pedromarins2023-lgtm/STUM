@@ -663,27 +663,12 @@
 }
 
 
-.forgot-link {
-  padding: 0;
-
-  border: none;
-
-  background: transparent;
-
+.password-help {
   color: #73737c;
-
-  font-family: inherit;
 
   font-size: 10px;
 
-  cursor: pointer;
-
-  transition: color 0.2s ease;
-}
-
-
-.forgot-link:hover {
-  color: var(--purple-light);
+  line-height: 1.5;
 }
 
 
@@ -989,7 +974,7 @@
   }
 
 
-  .forgot-link {
+  .password-help {
     align-self: flex-end;
   }
 }

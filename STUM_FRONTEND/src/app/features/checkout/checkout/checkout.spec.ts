@@ -1,11 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { signal } from '@angular/core';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { Checkout } from './checkout';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
-import { BibliotecaService } from '../../../core/services/biblioteca';
+import { PedidosService } from '../../../core/services/pedidos.service';
 import { AuthSessionService } from '../../../core/services/auth-session.service';
 
 describe('Checkout - Angular Testing Library', () => {
@@ -30,9 +32,9 @@ describe('Checkout - Angular Testing Library', () => {
     };
   }
 
-  function criarBibliotecaMock() {
+  function criarPedidosMock() {
     return {
-      adicionarJogo: vi.fn()
+      criar: vi.fn().mockReturnValue(of({}))
     };
   }
 
@@ -51,7 +53,7 @@ describe('Checkout - Angular Testing Library', () => {
     carrinhoVazio = false
   ) {
     const carrinhoMock = criarCarrinhoMock(carrinhoVazio);
-    const bibliotecaMock = criarBibliotecaMock();
+    const pedidosMock = criarPedidosMock();
     const authMock = criarAuthMock();
 
     const resultado = await render(Checkout, {
@@ -61,10 +63,7 @@ describe('Checkout - Angular Testing Library', () => {
           provide: CarrinhoService,
           useValue: carrinhoMock
         },
-        {
-          provide: BibliotecaService,
-          useValue: bibliotecaMock
-        },
+        { provide: PedidosService, useValue: pedidosMock },
         {
           provide: AuthSessionService,
           useValue: authMock
@@ -75,7 +74,7 @@ describe('Checkout - Angular Testing Library', () => {
     return {
       ...resultado,
       carrinhoMock,
-      bibliotecaMock,
+      pedidosMock,
       authMock
     };
   }
@@ -597,10 +596,7 @@ describe('Checkout - Angular Testing Library', () => {
           provide: CarrinhoService,
           useValue: carrinhoMock
         },
-        {
-          provide: BibliotecaService,
-          useValue: criarBibliotecaMock()
-        },
+        { provide: PedidosService, useValue: criarPedidosMock() },
         {
           provide: AuthSessionService,
           useValue: criarAuthMock()
@@ -755,7 +751,7 @@ describe('Checkout - Angular Testing Library', () => {
     const {
       fixture,
       carrinhoMock,
-      bibliotecaMock
+      pedidosMock
     } = await renderCheckout();
 
     const componente = fixture.componentInstance;
@@ -770,27 +766,9 @@ describe('Checkout - Angular Testing Library', () => {
 
     componente.selecionarMetodo('pix');
 
-    const timeoutSpy = vi
-      .spyOn(window, 'setTimeout')
-      .mockImplementation(
-        ((callback: TimerHandler) => {
-          if (typeof callback === 'function') {
-            callback();
-          }
-
-          return 1 as unknown as number;
-        }) as typeof window.setTimeout
-      );
-
     await componente.finalizar();
 
-    expect(
-      bibliotecaMock.adicionarJogo
-    ).toHaveBeenCalledTimes(1);
-
-    expect(
-      bibliotecaMock.adicionarJogo
-    ).toHaveBeenCalledWith(jogoMock);
+    expect(pedidosMock.criar).toHaveBeenCalledWith(['1'], 'pix');
 
     expect(
       carrinhoMock.limpar
@@ -798,8 +776,6 @@ describe('Checkout - Angular Testing Library', () => {
 
     expect(componente.compraFinalizada()).toBe(true);
     expect(componente.processando()).toBe(false);
-
-    timeoutSpy.mockRestore();
   });
 
   // =========================================================
@@ -810,7 +786,7 @@ describe('Checkout - Angular Testing Library', () => {
     const {
       fixture,
       carrinhoMock,
-      bibliotecaMock
+      pedidosMock
     } = await renderCheckout();
 
     const componente = fixture.componentInstance;
@@ -845,23 +821,9 @@ describe('Checkout - Angular Testing Library', () => {
       .get('parcelas')
       ?.setValue('1x');
 
-    const timeoutSpy = vi
-      .spyOn(window, 'setTimeout')
-      .mockImplementation(
-        ((callback: TimerHandler) => {
-          if (typeof callback === 'function') {
-            callback();
-          }
-
-          return 1 as unknown as number;
-        }) as typeof window.setTimeout
-      );
-
     await componente.finalizar();
 
-    expect(
-      bibliotecaMock.adicionarJogo
-    ).toHaveBeenCalledTimes(1);
+    expect(pedidosMock.criar).toHaveBeenCalledWith(['1'], 'cartao');
 
     expect(
       carrinhoMock.limpar
@@ -869,8 +831,31 @@ describe('Checkout - Angular Testing Library', () => {
 
     expect(componente.compraFinalizada()).toBe(true);
     expect(componente.processando()).toBe(false);
+  });
 
-    timeoutSpy.mockRestore();
+  it('mantém o carrinho e mostra o erro se a API rejeitar o pedido', async () => {
+    const { fixture, carrinhoMock, pedidosMock } = await renderCheckout();
+    const componente = fixture.componentInstance;
+
+    componente.formulario.get('nome')?.setValue('Pedro');
+    componente.formulario.get('email')?.setValue('pedro@email.com');
+    componente.selecionarMetodo('pix');
+    pedidosMock.criar.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { message: 'Você já possui GTA V.' },
+          }),
+      ),
+    );
+
+    await componente.finalizar();
+
+    expect(componente.mensagemErro()).toBe('Você já possui GTA V.');
+    expect(carrinhoMock.limpar).not.toHaveBeenCalled();
+    expect(componente.compraFinalizada()).toBe(false);
+    expect(componente.processando()).toBe(false);
   });
 
   // =========================================================
@@ -897,12 +882,12 @@ describe('Checkout - Angular Testing Library', () => {
     await renderCheckout();
 
     expect(
-      screen.getByText('Pagamento seguro')
+      screen.getByText('Pagamento demonstrativo')
     ).toBeTruthy();
 
     expect(
       screen.getByText(
-        'Chave digital enviada após a aprovação do pagamento.'
+        'Esta versão registra o pedido sem processar uma cobrança real.'
       )
     ).toBeTruthy();
 

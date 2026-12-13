@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { Roles } from './roles.decorator.js';
@@ -28,6 +29,15 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  alterarSenha(
+    @Req() request: RequestAutenticada,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.alterarSenha(request.usuario.sub, dto);
   }
 
   @Get('me')

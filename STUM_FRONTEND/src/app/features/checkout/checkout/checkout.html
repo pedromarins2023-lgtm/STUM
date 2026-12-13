@@ -22,7 +22,7 @@
         </div>
 
         <p class="panel-copy">
-          Após a confirmação do pagamento, seu código será enviado para este e-mail e ficará disponível na sua biblioteca STUM.
+          Depois de registrar o pedido, os jogos ficarão disponíveis na sua biblioteca STUM.
         </p>
 
         <div class="delivery-info" aria-label="Informações de entrega digital">
@@ -189,8 +189,8 @@
       </button>
 
       <div class="summary-trust" aria-label="Informações de segurança">
-        <span> Pagamento seguro</span>
-        <p>Chave digital enviada após a aprovação do pagamento.</p>
+        <span> Pagamento demonstrativo</span>
+        <p>Esta versão registra o pedido sem processar uma cobrança real.</p>
         <p>Suporte STUM disponível caso tenha qualquer problema.</p>
       </div>
     </aside>
@@ -198,9 +198,9 @@
 
   <section *ngIf="compraFinalizada()" class="success-state" aria-live="polite">
     <div class="success-card">
-      <p class="eyebrow">Compra confirmada</p>
-      <h2>COMPRA CONFIRMADA</h2>
-      <p>Sua chave será enviada para <strong>{{ formulario.get('email')?.value }}</strong></p>
+      <p class="eyebrow">Pedido registrado</p>
+      <h2>PEDIDO REGISTRADO</h2>
+      <p>Seus jogos foram adicionados à biblioteca da sua conta.</p>
       <button type="button" class="checkout-submit" routerLink="/biblioteca">Ir para minha biblioteca</button>
     </div>
   </section>

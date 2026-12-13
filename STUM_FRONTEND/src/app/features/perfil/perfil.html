@@ -184,6 +184,64 @@
 
     </article>
 
+    <section class="senha-card" aria-labelledby="senha-titulo">
+      <div class="senha-cabecalho">
+        <span class="eyebrow">SEGURANÇA</span>
+        <h2 id="senha-titulo">Alterar senha</h2>
+        <p>Confirme sua senha atual e escolha uma nova senha para a conta.</p>
+      </div>
+
+      <form (ngSubmit)="alterarSenha()" novalidate>
+        <label for="senha-atual">Senha atual</label>
+        <input
+          id="senha-atual"
+          name="senhaAtual"
+          type="password"
+          [(ngModel)]="senhaAtual"
+          autocomplete="current-password"
+          maxlength="72"
+          required
+        />
+
+        <label for="nova-senha">Nova senha</label>
+        <input
+          id="nova-senha"
+          name="novaSenha"
+          type="password"
+          [(ngModel)]="novaSenha"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="72"
+          required
+        />
+
+        <label for="confirmar-nova-senha">Confirmar nova senha</label>
+        <input
+          id="confirmar-nova-senha"
+          name="confirmarNovaSenha"
+          type="password"
+          [(ngModel)]="confirmarNovaSenha"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="72"
+          required
+        />
+
+        <button type="submit" [disabled]="salvandoSenha()">
+          {{ salvandoSenha() ? 'SALVANDO...' : 'ATUALIZAR SENHA' }}
+        </button>
+
+        <p
+          *ngIf="mensagemSenha()"
+          class="senha-mensagem"
+          [class.erro]="tipoMensagemSenha() === 'erro'"
+          [class.sucesso]="tipoMensagemSenha() === 'sucesso'"
+          role="status"
+        >
+          {{ mensagemSenha() }}
+        </p>
+      </form>
+    </section>
 
     <!-- =====================================================
          ESTATÍSTICAS
@@ -315,7 +373,23 @@
            BIBLIOTECA VAZIA
       ================================================== -->
 
-      @if (quantidadeJogos() === 0) {
+      @if (carregandoBiblioteca()) {
+
+        <div class="biblioteca-vazia">
+          Carregando biblioteca...
+        </div>
+
+      }
+
+      @else if (erroBiblioteca()) {
+
+        <div class="biblioteca-vazia" role="alert">
+          {{ erroBiblioteca() }}
+        </div>
+
+      }
+
+      @else if (quantidadeJogos() === 0) {
 
         <div class="biblioteca-vazia">
 

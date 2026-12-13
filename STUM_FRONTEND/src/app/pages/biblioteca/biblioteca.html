@@ -13,10 +13,25 @@
     <p>Todos os jogos que você possui.</p>
   </div>
 
+  <div
+    class="biblioteca-vazia"
+    *ngIf="carregando()"
+  >
+    Carregando biblioteca...
+  </div>
+
+  <div
+    class="biblioteca-vazia"
+    *ngIf="erro()"
+    role="alert"
+  >
+    {{ erro() }}
+  </div>
+
   <!-- Biblioteca vazia -->
   <div
     class="biblioteca-vazia"
-    *ngIf="jogos.length === 0"
+    *ngIf="!carregando() && !erro() && jogos().length === 0"
   >
 
    
@@ -35,12 +50,12 @@
   <!-- Jogos da biblioteca -->
   <div
     class="jogos-grid"
-    *ngIf="jogos.length > 0"
+    *ngIf="!carregando() && !erro() && jogos().length > 0"
   >
 
     <div
       class="jogo-card"
-      *ngFor="let jogo of jogos"
+      *ngFor="let jogo of jogos()"
     >
 
       <!-- Capa do jogo -->

@@ -25,7 +25,13 @@
     <section class="auth-card" aria-labelledby="login-title">
       <div class="card-heading">
         <h2 id="login-title">{{ modoCadastro() ? 'CRIE SUA CONTA NA' : 'ENTRE NA' }} <span class="title-stum">STUM</span></h2>
-        <p>{{ modoCadastro() ? 'Preencha os dados abaixo para começar sua jornada.' : 'Use seu e-mail e senha para continuar sua jornada.' }}</p>
+        <p>
+          {{
+            modoCadastro()
+              ? 'Preencha os dados abaixo para começar sua jornada.'
+              : 'Use seu e-mail e senha para continuar sua jornada.'
+          }}
+        </p>
       </div>
 
       <form (ngSubmit)="enviar()" #loginForm="ngForm" novalidate>
@@ -88,9 +94,7 @@
             <span class="custom-check" aria-hidden="true">✓</span>
             <span>Lembrar de mim</span>
           </label>
-          <button class="forgot-link" type="button" (click)="mensagem.set('Solicitação de recuperação enviada.'); mensagemTipo.set('sucesso')">
-            Esqueci minha senha
-          </button>
+          <span class="password-help">Para trocar a senha, entre e acesse Meu perfil.</span>
         </div>
 
         <button class="submit-button" type="submit" [disabled]="carregando()">
