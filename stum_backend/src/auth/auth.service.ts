@@ -10,6 +10,7 @@ import { UsersService } from '../users/users.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 // Mesma duração da sessão no Angular: 30 minutos
 export const DURACAO_SESSAO_SEGUNDOS = 30 * 60;
@@ -93,6 +94,25 @@ export class AuthService {
     }
 
     return { message: 'Senha alterada com sucesso.' };
+  }
+
+  async atualizarPerfil(usuarioId: string, dto: UpdateProfileDto) {
+    if (dto.nome === undefined && dto.fotoPerfil === undefined) {
+      throw new BadRequestException('Informe ao menos um dado para atualizar.');
+    }
+
+    const usuario = await this.usersService.atualizarPerfil(usuarioId, {
+      ...(dto.nome !== undefined ? { nome: dto.nome } : {}),
+      ...(dto.fotoPerfil !== undefined
+        ? { fotoPerfil: dto.fotoPerfil }
+        : {}),
+    });
+
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário não encontrado.');
+    }
+
+    return this.paraResposta(usuario);
   }
 
   // Mesmo formato do AuthUser usado no Angular

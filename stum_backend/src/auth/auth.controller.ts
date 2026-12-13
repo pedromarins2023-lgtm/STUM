@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -12,6 +13,7 @@ import { AuthService } from './auth.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { Roles } from './roles.decorator.js';
 import { RolesGuard } from './roles.guard.js';
 import { JwtAuthGuard, type RequestAutenticada } from './jwt-auth.guard.js';
@@ -38,6 +40,15 @@ export class AuthController {
     @Body() dto: ChangePasswordDto,
   ) {
     return this.authService.alterarSenha(request.usuario.sub, dto);
+  }
+
+  @Patch('profile')
+  @UseGuards(JwtAuthGuard)
+  atualizarPerfil(
+    @Req() request: RequestAutenticada,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.authService.atualizarPerfil(request.usuario.sub, dto);
   }
 
   @Get('me')

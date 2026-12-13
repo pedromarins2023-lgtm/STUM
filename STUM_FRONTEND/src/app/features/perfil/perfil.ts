@@ -158,6 +158,8 @@ export class Perfil implements OnInit {
   mensagem =
     signal('');
 
+  salvandoPerfil = signal(false);
+
 
   // =========================================================
   // ABRIR EDIÇÃO
@@ -212,6 +214,9 @@ export class Perfil implements OnInit {
   // =========================================================
 
   salvarPerfil(): void {
+    if (this.salvandoPerfil()) {
+      return;
+    }
 
     const nome =
       this.nomeUsuario()
@@ -228,24 +233,30 @@ export class Perfil implements OnInit {
 
     }
 
-    this.authSession.atualizarNome(
-      nome
-    );
+    const fotoPerfil = this.fotoPerfil();
+    const dados = {
+      nome,
+      ...(fotoPerfil && fotoPerfil.length <= 70_000 ? { fotoPerfil } : {}),
+    };
 
+    this.salvandoPerfil.set(true);
 
-    this.nomeUsuario.set(
-      nome
-    );
-
-
-    this.editando.set(
-      false
-    );
-
-
-    this.mensagem.set(
-      'Perfil atualizado com sucesso!'
-    );
+    this.authSession.atualizarPerfil(dados).subscribe({
+      next: () => {
+        this.nomeUsuario.set(nome);
+        this.editando.set(false);
+        this.mensagem.set('Perfil atualizado com sucesso!');
+        this.salvandoPerfil.set(false);
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.mensagem.set(
+          erro.status === 401
+            ? 'Sua sessão expirou. Entre novamente para atualizar o perfil.'
+            : 'Não foi possível salvar o perfil. Tente novamente.',
+        );
+        this.salvandoPerfil.set(false);
+      },
+    });
 
   }
 
@@ -324,26 +335,23 @@ export class Perfil implements OnInit {
     }
 
 
-    if (
-      !arquivo.type.startsWith('image/')
-    ) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
 
       this.mensagem.set(
-        'Selecione um arquivo de imagem válido.'
+        'Use uma imagem JPG, PNG ou WEBP.'
       );
 
       return;
 
     }
 
-
-    // =======================================================
-    // LEITOR DO ARQUIVO
-    // =======================================================
+    if (arquivo.size > 5_000_000) {
+      this.mensagem.set('A imagem deve ter no máximo 5 MB.');
+      return;
+    }
 
     const leitor =
       new FileReader();
-
 
     leitor.onload = () => {
 
@@ -354,18 +362,68 @@ export class Perfil implements OnInit {
       if (
         typeof resultado === 'string'
       ) {
+        const imagem = new Image();
 
-        this.authSession.atualizarFotoPerfil(
-          resultado
-        );
+        imagem.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          const contexto = canvas.getContext('2d');
 
+          if (!contexto) {
+            this.mensagem.set('Não foi possível processar a imagem.');
+            return;
+          }
 
-        this.mensagem.set(
-          'Foto de perfil atualizada!'
-        );
+          const escala = Math.min(
+            128 / imagem.naturalWidth,
+            128 / imagem.naturalHeight,
+          );
+          const largura = imagem.naturalWidth * escala;
+          const altura = imagem.naturalHeight * escala;
+          contexto.drawImage(
+            imagem,
+            (128 - largura) / 2,
+            (128 - altura) / 2,
+            largura,
+            altura,
+          );
+
+          const fotoPerfil = canvas.toDataURL('image/jpeg', 0.7);
+          if (fotoPerfil.length > 70_000) {
+            this.mensagem.set('A imagem ficou muito grande. Escolha outra.');
+            return;
+          }
+
+          this.salvandoPerfil.set(true);
+          this.authSession.atualizarPerfil({ fotoPerfil }).subscribe({
+            next: () => {
+              this.mensagem.set('Foto de perfil atualizada!');
+              this.salvandoPerfil.set(false);
+            },
+            error: (erro: HttpErrorResponse) => {
+              this.mensagem.set(
+                erro.status === 401
+                  ? 'Sua sessão expirou. Entre novamente para atualizar a foto.'
+                  : 'Não foi possível salvar a foto. Tente novamente.',
+              );
+              this.salvandoPerfil.set(false);
+            },
+          });
+        };
+
+        imagem.onerror = () => {
+          this.mensagem.set('Não foi possível carregar a imagem.');
+        };
+
+        imagem.src = resultado;
 
       }
 
+    };
+
+    leitor.onerror = () => {
+      this.mensagem.set('Não foi possível ler o arquivo selecionado.');
     };
 
 

@@ -29,6 +29,20 @@ export class LibraryService {
     return itens.map((item) => this.paraResposta(item));
   }
 
+  async listarParaPerfil(usuarioId: string) {
+    const itens = await this.libraryModel
+      .find({ usuarioId })
+      .select('produtoId nome imagem')
+      .sort({ _id: 1 })
+      .exec();
+
+    return itens.map((item) => ({
+      id: item.produtoId,
+      nome: item.nome,
+      imagem: item.imagem,
+    }));
+  }
+
   // Devolve os IDs, dentre os informados, que o usuário já possui
   async jogosJaPossuidos(
     usuarioId: string,

@@ -68,6 +68,14 @@ export const routes: Routes = [
         .then((m) => m.Perfil),
   },
 
+  {
+    path: 'amigos',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/amigos/amigos')
+        .then((m) => m.Amigos),
+  },
+
 
   // =========================================================
   // CARRINHO

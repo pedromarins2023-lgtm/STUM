@@ -25,7 +25,7 @@ export interface AuthUser {
   tipo: 'usuario' | 'admin';
 
   // Foto de perfil
-  fotoPerfil?: string;
+  fotoPerfil?: string | null;
 
 }
 
@@ -195,8 +195,8 @@ export class AuthSessionService {
   ): string {
 
     return (
-      this.getFotoPersonalizada(user.id)
-      ?? user.fotoPerfil
+      user.fotoPerfil
+      ?? this.getFotoPersonalizada(user.id)
       ?? FOTO_PADRAO
     );
 
@@ -275,6 +275,51 @@ export class AuthSessionService {
       `${API_URL}/auth/change-password`,
       { senhaAtual, novaSenha }
     );
+
+  }
+
+  atualizarPerfil(
+    dados: Partial<Pick<AuthUser, 'nome' | 'fotoPerfil'>>
+  ): Observable<AuthUser> {
+
+    return this.http
+      .patch<AuthUser>(
+        `${API_URL}/auth/profile`,
+        dados
+      )
+      .pipe(
+        map((usuario) => {
+          const session = this.sessionState();
+
+          if (session) {
+            const usuarioAtualizado: AuthUser = {
+              ...session.user,
+              ...usuario,
+              fotoPerfil:
+                usuario.fotoPerfil ?? session.user.fotoPerfil,
+            };
+            const novaSessao: AuthSession = {
+              ...session,
+              user: usuarioAtualizado,
+            };
+
+            if (
+              usuario.fotoPerfil &&
+              typeof localStorage !== 'undefined'
+            ) {
+              localStorage.setItem(
+                `${FOTO_PERFIL_STORAGE_KEY}_${usuario.id}`,
+                usuario.fotoPerfil
+              );
+            }
+
+            this.sessionState.set(novaSessao);
+            this.persistSession(novaSessao);
+          }
+
+          return usuario;
+        })
+      );
 
   }
 

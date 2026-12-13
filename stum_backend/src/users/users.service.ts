@@ -9,6 +9,11 @@ interface NovoUsuario {
   senhaHash: string;
 }
 
+export interface AtualizarPerfilUsuario {
+  nome?: string;
+  fotoPerfil?: string;
+}
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -42,6 +47,36 @@ export class UsersService {
 
   buscarPorIdComSenha(id: string): Promise<UserDocument | null> {
     return this.userModel.findById(id).select('+senhaHash').exec();
+  }
+
+  buscarPorNome(nome: string, excluirId: string): Promise<UserDocument[]> {
+    const nomeSeguro = nome.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    return this.userModel
+      .find({
+        _id: { $ne: excluirId },
+        nome: { $regex: nomeSeguro, $options: 'i' },
+      })
+      .select('nome fotoPerfil')
+      .sort({ nome: 1 })
+      .limit(30)
+      .exec();
+  }
+
+  buscarResumosPorIds(ids: string[]): Promise<UserDocument[]> {
+    return this.userModel
+      .find({ _id: { $in: ids } })
+      .select('nome fotoPerfil')
+      .exec();
+  }
+
+  atualizarPerfil(
+    id: string,
+    dados: AtualizarPerfilUsuario,
+  ): Promise<UserDocument | null> {
+    return this.userModel
+      .findByIdAndUpdate(id, { $set: dados }, { new: true, runValidators: true })
+      .exec();
   }
 
   async atualizarSenha(

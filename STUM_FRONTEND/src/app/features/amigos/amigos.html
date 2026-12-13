@@ -1,0 +1,253 @@
+<app-header></app-header>
+
+<main class="amigos-page">
+  <header class="amigos-heading">
+    <div>
+      <span class="eyebrow">STUM // COMUNIDADE</span>
+      <h1>Amigos</h1>
+      <p>Encontre jogadores, envie solicitações e confira suas bibliotecas.</p>
+    </div>
+  </header>
+
+  <p
+    *ngIf="mensagem()"
+    class="feedback"
+    [class.erro]="tipoMensagem() === 'erro'"
+    [class.sucesso]="tipoMensagem() === 'sucesso'"
+    role="status"
+  >
+    {{ mensagem() }}
+  </p>
+
+  <section *ngIf="perfilSelecionado() as perfil" class="perfil-publico">
+    <button class="voltar" type="button" (click)="fecharPerfil()">
+      ← Voltar para Amigos
+    </button>
+    <div class="perfil-publico-cabecalho">
+      <img
+        [src]="perfil.fotoPerfil || fotoPadrao"
+        [alt]="'Foto de ' + perfil.nome"
+      />
+      <div>
+        <span class="eyebrow">PERFIL DO JOGADOR</span>
+        <h2>{{ perfil.nome }}</h2>
+        <p>{{ perfil.jogos.length }} jogos na biblioteca</p>
+      </div>
+    </div>
+
+    <h3>Biblioteca</h3>
+    <div *ngIf="perfil.jogos.length; else bibliotecaVazia" class="jogos-publicos">
+      <article *ngFor="let jogo of perfil.jogos" class="jogo-publico">
+        <img [src]="jogo.imagem" [alt]="jogo.nome" />
+        <span>{{ jogo.nome }}</span>
+      </article>
+    </div>
+    <ng-template #bibliotecaVazia>
+      <p class="lista-vazia">Este usuário ainda não tem jogos na biblioteca.</p>
+    </ng-template>
+  </section>
+
+  <div *ngIf="!perfilSelecionado()" class="amigos-grid">
+    <section class="painel busca-painel">
+      <div class="painel-heading">
+        <div>
+          <span class="eyebrow">JOGADORES</span>
+          <h2>Pesquisar pessoas</h2>
+        </div>
+      </div>
+
+      <form class="busca-form" (ngSubmit)="buscar()">
+        <label class="sr-only" for="busca-amigos">Nome do usuário</label>
+        <input
+          id="busca-amigos"
+          name="nomeBusca"
+          type="search"
+          [(ngModel)]="nomeBusca"
+          placeholder="Digite o nome de um jogador"
+          maxlength="80"
+        />
+        <button type="submit" [disabled]="buscando()">
+          {{ buscando() ? 'Buscando...' : 'Buscar' }}
+        </button>
+      </form>
+
+      <div *ngIf="buscando()" class="lista-vazia">Buscando usuários...</div>
+      <div
+        *ngIf="!buscando() && nomeBusca.trim().length >= 2 && !usuariosEncontrados().length"
+        class="lista-vazia"
+      >
+        Nenhum usuário encontrado.
+      </div>
+
+      <div class="lista-rolavel" aria-label="Resultados da pesquisa">
+        <article *ngFor="let usuario of usuariosEncontrados()" class="usuario-card">
+          <img
+            [src]="usuario.fotoPerfil || fotoPadrao"
+            [alt]="'Foto de ' + usuario.nome"
+          />
+          <div class="usuario-dados">
+            <strong>{{ usuario.nome }}</strong>
+            <span *ngIf="usuario.estadoAmizade === 'enviada'">Solicitação enviada</span>
+            <span *ngIf="usuario.estadoAmizade === 'amigo'">Amigo</span>
+            <span *ngIf="usuario.estadoAmizade === 'recebida'">Enviou uma solicitação</span>
+          </div>
+          <div class="acoes-usuario">
+            <button type="button" class="botao-secundario" (click)="abrirPerfil(usuario)">
+              Ver perfil
+            </button>
+            <button
+              *ngIf="usuario.estadoAmizade === 'nenhuma'"
+              type="button"
+              class="botao-primario"
+              [disabled]="solicitacaoEmAndamento() === usuario.id"
+              (click)="solicitar(usuario)"
+            >
+              Adicionar
+            </button>
+            <button
+              *ngIf="usuario.estadoAmizade === 'recebida' && usuario.solicitacaoId"
+              type="button"
+              class="botao-primario"
+              [disabled]="solicitacaoEmAndamento() === usuario.solicitacaoId"
+              (click)="aceitar({ id: usuario.solicitacaoId, usuario: usuario })"
+            >
+              Aceitar
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="painel-lateral">
+      <section class="painel">
+        <div class="painel-heading">
+          <div>
+            <span class="eyebrow">SOLICITAÇÕES RECEBIDAS</span>
+            <h2>Pedidos para você</h2>
+          </div>
+          <span class="contador">{{ solicitacoes().recebidas.length }}</span>
+        </div>
+
+        <p *ngIf="carregandoDados()" class="lista-vazia">Carregando...</p>
+        <p
+          *ngIf="!carregandoDados() && !solicitacoes().recebidas.length"
+          class="lista-vazia"
+        >
+          Nenhum pedido recebido.
+        </p>
+        <div class="lista-rolavel lista-compacta">
+          <article
+            *ngFor="let solicitacao of solicitacoes().recebidas"
+            class="usuario-card"
+          >
+            <img
+              [src]="solicitacao.usuario.fotoPerfil || fotoPadrao"
+              [alt]="'Foto de ' + solicitacao.usuario.nome"
+            />
+            <div class="usuario-dados">
+              <strong>{{ solicitacao.usuario.nome }}</strong>
+              <button
+                type="button"
+                class="link-perfil"
+                (click)="abrirPerfil(solicitacao.usuario)"
+              >
+                Ver perfil
+              </button>
+            </div>
+            <div class="acoes-usuario">
+              <button
+                type="button"
+                class="botao-primario"
+                [disabled]="solicitacaoEmAndamento() === solicitacao.id"
+                (click)="aceitar(solicitacao)"
+              >
+                Aceitar
+              </button>
+              <button
+                type="button"
+                class="botao-secundario"
+                [disabled]="solicitacaoEmAndamento() === solicitacao.id"
+                (click)="recusar(solicitacao)"
+              >
+                Recusar
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="painel">
+        <div class="painel-heading">
+          <div>
+            <span class="eyebrow">SOLICITAÇÕES ENVIADAS</span>
+            <h2>Aguardando resposta</h2>
+          </div>
+          <span class="contador">{{ solicitacoes().enviadas.length }}</span>
+        </div>
+        <p
+          *ngIf="!carregandoDados() && !solicitacoes().enviadas.length"
+          class="lista-vazia"
+        >
+          Nenhum pedido enviado.
+        </p>
+        <div class="lista-rolavel lista-compacta">
+          <article
+            *ngFor="let solicitacao of solicitacoes().enviadas"
+            class="usuario-card"
+          >
+            <img
+              [src]="solicitacao.usuario.fotoPerfil || fotoPadrao"
+              [alt]="'Foto de ' + solicitacao.usuario.nome"
+            />
+            <div class="usuario-dados">
+              <strong>{{ solicitacao.usuario.nome }}</strong>
+              <span>Aguardando aceite</span>
+            </div>
+            <button
+              type="button"
+              class="botao-secundario"
+              (click)="abrirPerfil(solicitacao.usuario)"
+            >
+              Ver perfil
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <section class="painel">
+        <div class="painel-heading">
+          <div>
+            <span class="eyebrow">SUA REDE</span>
+            <h2>Meus amigos</h2>
+          </div>
+          <span class="contador">{{ amigos().length }}</span>
+        </div>
+        <p *ngIf="!carregandoDados() && !amigos().length" class="lista-vazia">
+          Seus amigos aceitos aparecerão aqui.
+        </p>
+        <div class="lista-rolavel lista-compacta">
+          <article *ngFor="let amigo of amigos()" class="usuario-card">
+            <img [src]="amigo.fotoPerfil || fotoPadrao" [alt]="'Foto de ' + amigo.nome" />
+            <div class="usuario-dados">
+              <strong>{{ amigo.nome }}</strong>
+            </div>
+            <button
+              type="button"
+              class="botao-secundario"
+              (click)="abrirPerfil(amigo)"
+            >
+              Ver perfil
+            </button>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div *ngIf="carregandoPerfil()" class="carregando-perfil" role="status">
+    Carregando perfil...
+  </div>
+</main>
+
+<app-footer></app-footer>
+

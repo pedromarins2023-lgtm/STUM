@@ -87,6 +87,21 @@ com uma operadora ou cobrança real.
   no MongoDB como hash bcrypt. A senha em texto puro nunca é persistida.
 - Na interface, a alteração fica no perfil da conta autenticada.
 
+## Amigos e perfis
+
+Todas as rotas abaixo exigem autenticação. A busca retorna até 30 usuários
+correspondentes ao nome, sem incluir a própria conta. Solicitações precisam ser
+aceitas pelo destinatário antes de criarem uma amizade.
+
+- `GET /amigos/buscar?q=<nome>` pesquisa usuários e informa o estado da relação.
+- `GET /amigos` lista as amizades aceitas da conta autenticada.
+- `GET /amigos/solicitacoes` lista solicitações recebidas e enviadas.
+- `POST /amigos/solicitacoes/:usuarioId` envia uma solicitação.
+- `POST /amigos/solicitacoes/:id/aceitar` aceita uma solicitação recebida.
+- `DELETE /amigos/solicitacoes/:id` recusa uma solicitação recebida.
+- `GET /amigos/perfis/:usuarioId` retorna nome, foto e jogos da biblioteca.
+  Perfis e bibliotecas são visíveis a qualquer usuário autenticado.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
